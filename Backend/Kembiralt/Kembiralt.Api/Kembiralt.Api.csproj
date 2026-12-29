@@ -12,10 +12,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Controllers\" />
-  </ItemGroup>
-
-  <ItemGroup>
     <ProjectReference Include="..\Kembiralt.Application\Kembiralt.Application.csproj" />
     <ProjectReference Include="..\Kembiralt.Infrastructure\Kembiralt.Infrastructure.csproj" />
   </ItemGroup>
