@@ -1,0 +1,6 @@
+@Kembiralt.Api_HostAddress = http://localhost:5286
+
+GET {{Kembiralt.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
