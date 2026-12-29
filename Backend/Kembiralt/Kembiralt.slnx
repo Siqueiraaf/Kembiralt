@@ -1,3 +1,6 @@
 <Solution>
   <Project Path="Kembiralt.Api/Kembiralt.Api.csproj" />
+  <Project Path="Kembiralt.Application/Kembiralt.Application.csproj" />
+  <Project Path="Kembiralt.Domain/Kembiralt.Domain.csproj" />
+  <Project Path="Kembiralt.Infrastructure/Kembiralt.Infrastructure.csproj" />
 </Solution>
