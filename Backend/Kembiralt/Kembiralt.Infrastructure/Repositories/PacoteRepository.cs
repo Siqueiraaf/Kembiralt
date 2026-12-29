@@ -19,4 +19,8 @@ public class PacoteRepository : IPacoteRepository
             .OrderBy(pacote => pacote.Id)
             .ToListAsync(cancellationToken);
     }
+
+    public Task<Pacote?> ObterAtivoPorIdAsync(int id, CancellationToken cancellationToken) =>
+        _context.Pacotes.AsNoTracking()
+            .FirstOrDefaultAsync(pacote => pacote.Id == id && pacote.Ativo, cancellationToken);
 }

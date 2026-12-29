@@ -1,6 +1,8 @@
-using System.Text.Json.Serialization;
+using Kembiralt.Api.Middlewares;
 using Kembiralt.Application.Services;
+using Kembiralt.Infrastructure;
 using Kembiralt.Infrastructure.Data;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,7 @@ builder.Services.AddSwaggerGen();
 var connectionString = builder.Configuration.GetConnectionString("Default") ?? "Data Source=kembiralt.db";
 builder.Services.AddInfrastructure(connectionString);
 builder.Services.AddScoped<PacoteService>();
+builder.Services.AddScoped<ContratacaoService>();
 
 builder.Services.AddCors(options =>
 {
@@ -25,6 +28,8 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseMiddleware<TratamentoErrosMiddleware>();
 
 using (var scope = app.Services.CreateScope())
 {

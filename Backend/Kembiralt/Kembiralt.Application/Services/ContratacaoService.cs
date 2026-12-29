@@ -1,0 +1,165 @@
+﻿using Kembiralt.Application.DTOs;
+using Kembiralt.Application.Exceptions;
+using Kembiralt.Application.Interfaces;
+using Kembiralt.Application.Validation;
+using Kembiralt.Domain.Entities;
+using Kembiralt.Domain.Enums;
+using System.Net.Mail;
+
+namespace Kembiralt.Application.Services;
+
+public class ContratacaoService
+{
+    private readonly IPacoteRepository _pacotes;
+    private readonly IContratacaoRepository _contratacoes;
+    private readonly IGatewayPagamento _gateway;
+
+    public ContratacaoService(IPacoteRepository pacotes,
+        IContratacaoRepository contratacoes, IGatewayPagamento gateway)
+    {
+        _pacotes = pacotes;
+        _contratacoes = contratacoes;
+        _gateway = gateway;
+    }
+
+    public async Task<(ContratacaoResponse Resposta, bool Nova)> CriarAsync(
+        CriarContratacaoRequest request, string? chaveIdempotencia,
+        CancellationToken cancellationToken)
+    {
+        Validar(request, chaveIdempotencia);
+
+        var existente = await _contratacoes.ObterPorChaveIdempotenciaAsync(
+            chaveIdempotencia!, cancellationToken);
+        if (existente is not null)
+            return (Mapear(existente), false);
+
+        var pacote = await _pacotes.ObterAtivoPorIdAsync(request.PacoteId, cancellationToken)
+            ?? throw new NaoEncontradoException("Pacote não encontrado ou inativo.");
+
+        var contratacao = new Contratacao(
+            pacote.Id,
+            pacote.PrecoMensal,
+            request.Empresa.Trim(),
+            request.NomeResponsavel.Trim(),
+            request.Email.Trim().ToLowerInvariant(),
+            CnpjValidator.Normalizar(request.Cnpj),
+            CnpjValidator.SomenteDigitos(request.Telefone),
+            chaveIdempotencia!);
+
+        var pagamento = new Pagamento(contratacao.Id, _gateway.Nome, _gateway.Simulado);
+        await _contratacoes.AdicionarAsync(contratacao, pagamento, cancellationToken);
+
+        try
+        {
+            var resultado = await _gateway.CriarPixAsync(contratacao, cancellationToken);
+            pagamento.RegistrarInicio(resultado.TransacaoId, resultado.QrCode, resultado.PayUrl);
+        }
+        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        {
+            pagamento.Falhar();
+            contratacao.MarcarComoFalha();
+        }
+
+        await _contratacoes.SalvarAsync(cancellationToken);
+        return (Mapear(contratacao, pacote.Nome, pagamento), true);
+    }
+
+    public async Task<ContratacaoResponse> ObterAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var contratacao = await _contratacoes.ObterPorIdAsync(id, cancellationToken)
+            ?? throw new NaoEncontradoException("Contratação não encontrada.");
+        return Mapear(contratacao);
+    }
+
+    public async Task<ContratacaoResponse> CancelarAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var contratacao = await ObterEntidadeAsync(id, cancellationToken);
+        if (contratacao.Status == StatusContratacao.Cancelada)
+            return Mapear(contratacao);
+
+        try
+        {
+            contratacao.Pagamento?.Cancelar();
+            contratacao.Cancelar();
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new ConflitoException(ex.Message);
+        }
+
+        await _contratacoes.SalvarAsync(cancellationToken);
+        return Mapear(contratacao);
+    }
+
+    public async Task<ContratacaoResponse> SimularPagamentoAsync(
+        Guid id, ResultadoSimulacao resultado, CancellationToken cancellationToken)
+    {
+        var contratacao = await ObterEntidadeAsync(id, cancellationToken);
+        var pagamento = contratacao.Pagamento
+            ?? throw new ConflitoException("Contratação sem pagamento associado.");
+
+        if (!pagamento.Simulado)
+            throw new ConflitoException("Simulação disponível apenas no gateway mock.");
+
+        try
+        {
+            if (resultado == ResultadoSimulacao.Aprovado)
+            {
+                pagamento.Aprovar();
+                contratacao.MarcarComoPaga();
+            }
+            else
+            {
+                pagamento.Recusar();
+                contratacao.MarcarComoFalha();
+            }
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new ConflitoException(ex.Message);
+        }
+
+        await _contratacoes.SalvarAsync(cancellationToken);
+        return Mapear(contratacao);
+    }
+
+    private async Task<Contratacao> ObterEntidadeAsync(Guid id, CancellationToken cancellationToken) =>
+        await _contratacoes.ObterPorIdAsync(id, cancellationToken)
+        ?? throw new NaoEncontradoException("Contratação não encontrada.");
+
+    private static void Validar(CriarContratacaoRequest request, string? chaveIdempotencia)
+    {
+        if (string.IsNullOrWhiteSpace(chaveIdempotencia) || chaveIdempotencia.Length > 80)
+            throw new ValidacaoException("Header Idempotency-Key é obrigatório (máx. 80 caracteres).");
+        if (request.PacoteId <= 0)
+            throw new ValidacaoException("Pacote inválido.");
+        if (string.IsNullOrWhiteSpace(request.Empresa))
+            throw new ValidacaoException("Empresa é obrigatória.");
+        if (string.IsNullOrWhiteSpace(request.NomeResponsavel))
+            throw new ValidacaoException("Nome do responsável é obrigatório.");
+        if (!EmailValido(request.Email))
+            throw new ValidacaoException("E-mail inválido.");
+        if (!CnpjValidator.EhValido(request.Cnpj))
+            throw new ValidacaoException("CNPJ inválido.");
+
+        var telefone = CnpjValidator.SomenteDigitos(request.Telefone);
+        if (telefone.Length is < 10 or > 11)
+            throw new ValidacaoException("Telefone deve ter DDD + número (10 ou 11 dígitos).");
+    }
+
+    private static bool EmailValido(string email)
+    {
+        try { return new MailAddress(email).Address == email.Trim(); }
+        catch { return false; }
+    }
+
+    private static ContratacaoResponse Mapear(Contratacao contratacao) =>
+        Mapear(contratacao, contratacao.Pacote?.Nome ?? string.Empty, contratacao.Pagamento);
+
+    private static ContratacaoResponse Mapear(Contratacao contratacao, string pacoteNome, Pagamento? pagamento) =>
+        new(contratacao.Id, contratacao.PacoteId, pacoteNome, contratacao.ValorCentavos, contratacao.Status,
+            pagamento?.Status ?? StatusPagamento.Falhou,
+            pagamento?.Gateway ?? string.Empty,
+            pagamento?.Simulado ?? false,
+            pagamento?.QrCode, pagamento?.PayUrl, contratacao.CriadaEmUtc);
+}
