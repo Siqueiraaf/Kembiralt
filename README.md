@@ -17,12 +17,31 @@ Júnior da Juntos Se Faz.
 - **Documentação da API:** Swagger/OpenAPI
 - **Pagamento:** adapter Pagsmile (sandbox) atrás de uma interface de
   gateway, com simulação identificada como padrão (ver seção Pagamento)
+- **Containers:** Docker e Docker Compose (API + frontend com nginx)
 
 ## Como rodar
 
+### Com Docker (recomendado)
+
+Pré-requisito: Docker Desktop instalado. Na raiz do repositório:
+
+```bash
+docker compose up --build
+```
+
+- Frontend: `http://localhost:5173`
+- API e Swagger: `http://localhost:5080/swagger`
+
+O banco SQLite fica num volume do Docker (`kembiralt-data`), então os
+dados sobrevivem a `docker compose down`. O gateway roda em modo
+simulação (`PAYMENT_GATEWAY=mock`), sem custo e sem pagamento real.
+Pra parar: Ctrl+C e `docker compose down`.
+
+### Sem Docker
+
 Pré-requisitos: .NET 10 SDK e Node.js 20+.
 
-### Backend
+#### Backend
 
 Na raiz do repositório:
 
@@ -34,7 +53,7 @@ A API sobe em `http://localhost:5080` e a documentação interativa fica em
 `http://localhost:5080/swagger`. O banco SQLite é criado automaticamente
 na primeira execução, já com os três pacotes cadastrados.
 
-### Frontend
+#### Frontend
 
 Em outro terminal:
 
@@ -120,12 +139,15 @@ Nenhum segredo fica no repositório nem é exposto ao navegador.
 ## Estrutura
 
 ```text
+docker-compose.yml          Sobe API e frontend em containers
 Backend/Kembiralt/
+  Dockerfile                Imagem da API (.NET 10)
   Kembiralt.Api/            Controllers, Swagger, middleware de erros
   Kembiralt.Application/    DTOs, serviços, validações, interfaces
   Kembiralt.Domain/         Entidades e enums (regras de estado)
   Kembiralt.Infrastructure/ EF Core/SQLite, repositórios, gateways
 Frontend/
+  Dockerfile                Build do React servido com nginx
   src/components/           Header, Hero, Servicos, Pacotes, Checkout,
                             PagamentoPix, Chatbot, Footer
   src/services/api.js       Chamadas à API centralizadas
@@ -142,12 +164,17 @@ Testes manuais executados durante o desenvolvimento:
 - Cancelamento de contratação já paga retornando `409`
 - Chatbot recomendando pacote e abrindo o checkout com ele selecionado
 - `PAYMENT_GATEWAY=pagsmile` sem credenciais recusando a subida da API
+- Aplicação completa rodando via `docker compose up --build`, com
+  contratação e simulação de aprovação feitas nos containers
 
 ## Uso de IA
 
-Usei o Muse (Meta AI) como apoio durante o desafio: planejamento do
-fluxo, discussão de arquitetura, exemplos de código e revisão de erros.
-O código foi escrito, integrado e testado por mim no Visual Studio, em
-branches pequenas com pull requests, e consigo explicar as decisões
-tomadas (camadas, preço no backend, idempotência, estados do pagamento e
-a limitação do gateway).
+Usei o Muse (Meta AI) e o Gemini como apoio durante o desafio: planejamento do
+fluxo, discussão de arquitetura, exemplos de código e revisão dos meus erros.
+Os arquivos de Docker (Dockerfiles e docker-compose.yml) foram gerados
+com auxílio de IA a partir da estrutura do projeto e validados
+executando a aplicação completa nos containers. O código foi escrito,
+integrado e testado por mim no Visual Studio, em branches pequenas com
+pull requests, e consigo explicar as decisões tomadas (camadas, preço
+no backend, idempotência, estados do pagamento e a limitação do
+gateway).
