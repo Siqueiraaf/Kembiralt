@@ -4,12 +4,23 @@ import Hero from './components/Hero';
 import Servicos from './components/Servicos';
 import Footer from './components/Footer';
 import Pacotes from './components/Pacotes';
+import Checkout from './components/Checkout';
+import PagamentoPix from './components/PagamentoPix';
 
 export default function App() {
     const [tema, setTema] = useState(
         () => localStorage.getItem('kembiralt-tema') || 'light'
     );
     const [pacoteSelecionado, setPacoteSelecionado] = useState(null);
+    const [contratacao, setContratacao] = useState(null);
+
+    function selecionarPacote(pacote) {
+        setPacoteSelecionado(pacote);
+        setContratacao(null);
+        setTimeout(() => {
+            document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+    }
 
     useEffect(() => {
         document.documentElement.setAttribute('data-theme', tema);
@@ -27,9 +38,18 @@ export default function App() {
                 <Hero />
                 <Servicos />
                 <Pacotes
-                    onContratar={setPacoteSelecionado}
+                    onContratar={selecionarPacote}
                     pacoteSelecionadoId={pacoteSelecionado?.id}
                 />
+
+                {pacoteSelecionado && !contratacao && (
+                    <Checkout pacote={pacoteSelecionado} onCriada={setContratacao} />
+                )}
+
+                {contratacao && (
+                    <PagamentoPix contratacaoInicial={contratacao} onAtualizar={setContratacao} />
+                )}
+
             </main>
             <Footer />
         </>
