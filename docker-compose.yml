@@ -1,0 +1,25 @@
+services:
+  api:
+    build:
+      context: ./Backend/Kembiralt
+    ports:
+      - "5080:5080"
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__Default: "Data Source=/app/data/kembiralt.db"
+      PAYMENT_GATEWAY: mock
+    volumes:
+      - kembiralt-data:/app/data
+
+  web:
+    build:
+      context: ./Frontend
+      args:
+        VITE_API_URL: http://localhost:5080
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  kembiralt-data:
