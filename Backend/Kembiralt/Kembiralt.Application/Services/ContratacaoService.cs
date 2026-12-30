@@ -4,6 +4,7 @@ using Kembiralt.Application.Interfaces;
 using Kembiralt.Application.Validation;
 using Kembiralt.Domain.Entities;
 using Kembiralt.Domain.Enums;
+using Microsoft.Extensions.Logging;
 using System.Net.Mail;
 
 namespace Kembiralt.Application.Services;
@@ -13,13 +14,16 @@ public class ContratacaoService
     private readonly IPacoteRepository _pacotes;
     private readonly IContratacaoRepository _contratacoes;
     private readonly IGatewayPagamento _gateway;
+    private readonly ILogger<ContratacaoService> _logger;
 
     public ContratacaoService(IPacoteRepository pacotes,
-        IContratacaoRepository contratacoes, IGatewayPagamento gateway)
+        IContratacaoRepository contratacoes, IGatewayPagamento gateway,
+        ILogger<ContratacaoService> logger)
     {
         _pacotes = pacotes;
         _contratacoes = contratacoes;
         _gateway = gateway;
+        _logger = logger;
     }
 
     public async Task<(ContratacaoResponse Resposta, bool Nova)> CriarAsync(
@@ -31,7 +35,12 @@ public class ContratacaoService
         var existente = await _contratacoes.ObterPorChaveIdempotenciaAsync(
             chaveIdempotencia!, cancellationToken);
         if (existente is not null)
+        {
+            _logger.LogInformation(
+                "Contratacao existente retornada por idempotencia {ContratacaoId}",
+                existente.Id);
             return (Mapear(existente), false);
+        }
 
         var pacote = await _pacotes.ObterAtivoPorIdAsync(request.PacoteId, cancellationToken)
             ?? throw new NaoEncontradoException("Pacote não encontrado ou inativo.");
@@ -54,13 +63,22 @@ public class ContratacaoService
             var resultado = await _gateway.CriarPixAsync(contratacao, cancellationToken);
             pagamento.RegistrarInicio(resultado.TransacaoId, resultado.QrCode, resultado.PayUrl);
         }
-        catch (Exception) when (!cancellationToken.IsCancellationRequested)
+        catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
+            _logger.LogError(ex,
+                "Falha ao criar pagamento no gateway {Gateway} para contratacao {ContratacaoId}",
+                _gateway.Nome, contratacao.Id);
             pagamento.Falhar();
             contratacao.MarcarComoFalha();
         }
 
         await _contratacoes.SalvarAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Contratacao criada {ContratacaoId} pacote {PacoteId} valor {ValorCentavos} gateway {Gateway} simulado {Simulado} status {Status}",
+            contratacao.Id, contratacao.PacoteId, contratacao.ValorCentavos,
+            _gateway.Nome, _gateway.Simulado, contratacao.Status);
+
         return (Mapear(contratacao, pacote.Nome, pagamento), true);
     }
 
@@ -88,6 +106,9 @@ public class ContratacaoService
         }
 
         await _contratacoes.SalvarAsync(cancellationToken);
+
+        _logger.LogInformation("Contratacao cancelada {ContratacaoId}", id);
+
         return Mapear(contratacao);
     }
 
@@ -120,6 +141,11 @@ public class ContratacaoService
         }
 
         await _contratacoes.SalvarAsync(cancellationToken);
+
+        _logger.LogInformation(
+            "Pagamento simulado {Resultado} para contratacao {ContratacaoId}",
+            resultado, id);
+
         return Mapear(contratacao);
     }
 
