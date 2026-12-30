@@ -18,3 +18,11 @@ async function requisitar(caminho, opcoes = {}) {
 export function buscarPacotes() {
     return requisitar('/api/pacotes');
 }
+
+export function criarContratacao(dados, chaveIdempotencia) {
+    return requisitar('/api/contratacoes', {
+        method: 'POST',
+        headers: { 'Idempotency-Key': chaveIdempotencia },
+        body: JSON.stringify(dados),
+    });
+}

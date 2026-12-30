@@ -766,3 +766,49 @@ body {
 .packages:has(.package-card--selected) .package-card:not(.package-card--selected) {
     opacity: 0.55;
 }
+
+/* --- Checkout --- */
+.checkout {
+    padding-bottom: 110px;
+}
+
+.checkout-form {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-align: left;
+}
+
+    .campo label {
+        font-weight: 600;
+        color: var(--text-page);
+    }
+
+    .campo input {
+        padding: 12px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(128, 128, 128, 0.35);
+        background-color: transparent;
+        color: var(--text-page);
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+    }
+
+        .campo input:focus {
+            outline: 2px solid var(--lime-green);
+            outline-offset: 1px;
+        }
+
+.campo-erro {
+    color: #c0392b;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
