@@ -5,6 +5,7 @@ import Servicos from './components/Servicos';
 import Footer from './components/Footer';
 import Pacotes from './components/Pacotes';
 import Checkout from './components/Checkout';
+import PagamentoPix from './components/PagamentoPix';
 
 export default function App() {
     const [tema, setTema] = useState(
@@ -40,17 +41,15 @@ export default function App() {
                     onContratar={selecionarPacote}
                     pacoteSelecionadoId={pacoteSelecionado?.id}
                 />
+
                 {pacoteSelecionado && !contratacao && (
                     <Checkout pacote={pacoteSelecionado} onCriada={setContratacao} />
                 )}
+
                 {contratacao && (
-                    <section className="container">
-                        <p className="status-msg">
-                            Contratação {contratacao.id} criada — status {contratacao.status},
-                            valor {(contratacao.valorCentavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.
-                        </p>
-                    </section>
+                    <PagamentoPix contratacaoInicial={contratacao} onAtualizar={setContratacao} />
                 )}
+
             </main>
             <Footer />
         </>

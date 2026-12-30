@@ -812,3 +812,60 @@ body {
     font-size: 0.85rem;
     font-weight: 600;
 }
+
+/* --- Pagamento Pix --- */
+.pix-box {
+    max-width: 520px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    text-align: center;
+}
+
+.pix-status {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-page);
+}
+
+.pix-aviso {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+}
+
+.pix-codigo {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px dashed rgba(128, 128, 128, 0.5);
+    font-size: 0.85rem;
+    word-break: break-all;
+    color: var(--text-page);
+}
+
+.pix-link {
+    color: var(--text-page);
+    font-weight: 600;
+}
+
+.pix-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.btn-cancelar {
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    background-color: transparent;
+    color: var(--text-page);
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
