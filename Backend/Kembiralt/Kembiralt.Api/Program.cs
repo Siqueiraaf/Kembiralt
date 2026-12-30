@@ -43,6 +43,6 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseCors("Frontend");
+app.UseCors("frontend");
 app.MapControllers();
 app.Run();

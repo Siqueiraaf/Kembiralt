@@ -5,5 +5,5 @@ public record PacoteResponse(
     string Nome,
     string Nivel,
     string Descricao,
-    int PrecoMensalCentavos,
+    int PrecoMensal,
     IReadOnlyList<string> Itens);

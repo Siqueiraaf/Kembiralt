@@ -1,0 +1,768 @@
+:root {
+    --bg-page: #e5e5e5;
+    --lime-green: #b2fa63;
+    --lime-green-hover: #a2f04d;
+    --dark-black: #0a0a0a;
+    --text-page: #141414;
+    --text-muted: #2e2e2e;
+    --text-on-green: #141414;
+    --social-color: #0a0a0a;
+    --shadow-color: rgba(0, 0, 0, 0.24);
+    --bubble-border: transparent;
+}
+
+/* Variáveis do Modo Escuro */
+[data-theme="dark"] {
+    --bg-page: #121314;
+    --text-page: #f2f2f2;
+    --text-muted: #b0b3b8;
+    --social-color: #f2f2f2;
+    --shadow-color: rgba(0, 0, 0, 0.75);
+    --bubble-border: rgba(255, 255, 255, 0.14);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg-page);
+    color: var(--text-page);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.container {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 0 24px;
+}
+
+.serif-title {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 400;
+    color: var(--text-page);
+}
+
+/* --- Logotipo Balão de Fala --- */
+.speech-bubble {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--dark-black);
+    color: #ffffff;
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    border: 1px solid var(--bubble-border);
+}
+
+.logo-highlight {
+    color: var(--lime-green);
+}
+
+.speech-bubble::after {
+    content: '';
+    position: absolute;
+    bottom: -8px;
+    left: 20%;
+    width: 0;
+    height: 0;
+    border-left: 8px solid var(--dark-black);
+    border-right: 5px solid transparent;
+    border-top: 8px solid var(--dark-black);
+    border-bottom: 5px solid transparent;
+}
+
+.speech-bubble--sm {
+    padding: 4px 10px;
+    border-radius: 5px;
+    font-size: 0.9rem;
+}
+
+    .speech-bubble--sm::after {
+        bottom: -5px;
+        left: 20%;
+        border-left: 5px solid var(--dark-black);
+        border-right: 3px solid transparent;
+        border-top: 5px solid var(--dark-black);
+        border-bottom: 3px solid transparent;
+    }
+
+.speech-bubble--md {
+    padding: 7px 18px;
+    border-radius: 10px;
+    font-size: 1.9rem;
+}
+
+.speech-bubble--lg {
+    padding: 16px 34px;
+    border-radius: 16px;
+    font-size: 3.4rem;
+}
+
+    .speech-bubble--lg::after {
+        bottom: -14px;
+        border-left: 14px solid var(--dark-black);
+        border-right: 8px solid transparent;
+        border-top: 14px solid var(--dark-black);
+        border-bottom: 8px solid transparent;
+    }
+
+/* --- Cabeçalho & Botão de Tema --- */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 32px;
+    padding-bottom: 24px;
+}
+
+.logo-small {
+    text-decoration: none;
+}
+
+.theme-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background-color: transparent;
+    color: var(--text-page);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+}
+
+    .theme-btn:hover {
+        background-color: var(--lime-green);
+        color: var(--text-on-green);
+        border-color: var(--lime-green);
+        transform: scale(1.06);
+    }
+
+    .theme-btn svg {
+        width: 18px;
+        height: 18px;
+    }
+
+.icon-sun {
+    display: none;
+}
+
+[data-theme="dark"] .icon-moon {
+    display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+    display: block;
+}
+
+/* --- Hero Section --- */
+.hero {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 40px;
+    padding-top: 30px;
+    padding-bottom: 90px;
+}
+
+.hero-content {
+    max-width: 540px;
+}
+
+    .hero-content h1 {
+        font-size: clamp(2.4rem, 4.5vw, 3.6rem);
+        line-height: 1.08;
+        margin-bottom: 22px;
+    }
+
+.hero-subtitle {
+    font-size: 1.05rem;
+    font-weight: 500;
+    color: var(--text-page);
+    margin-bottom: 28px;
+}
+
+.btn-primary {
+    display: inline-block;
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 10px 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+    .btn-primary:hover {
+        background-color: var(--lime-green-hover);
+        transform: translateY(-2px);
+    }
+
+.hero-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-right: 20px;
+}
+
+.brand-shadow {
+    width: 310px;
+    height: 18px;
+    margin-top: 28px;
+    background: radial-gradient(ellipse at center, var(--shadow-color) 0%, rgba(0, 0, 0, 0) 70%);
+}
+
+/* --- Títulos de Seção --- */
+.section-title {
+    text-align: center;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    margin-bottom: 12px;
+}
+
+.section-subtitle {
+    text-align: center;
+    font-size: 0.98rem;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin: 0 auto 44px;
+}
+
+/* --- Grid e Cards Verdes --- */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.green-card {
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+    border-radius: 22px;
+}
+
+/* --- Serviços & Pacotes --- */
+.services {
+    padding-bottom: 100px;
+}
+
+.packages .cards-grid {
+    padding-bottom: 110px;
+    align-items: start;
+}
+
+.service-card,
+.package-card {
+    width: 100%;
+    padding: 28px 24px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    text-align: center;
+    min-height: 310px;
+    min-height: 0;
+}
+
+.card-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 6px;
+    color: var(--text-on-green);
+}
+
+.package-tier {
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    background-color: var(--dark-black);
+    color: var(--lime-green);
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+}
+
+.package-headline {
+    font-size: 0.94rem;
+    font-weight: 700;
+    line-height: 1.35;
+    color: var(--text-on-green);
+    margin-bottom: 6px;
+}
+
+.package-for {
+    font-size: 0.82rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--text-on-green);
+    margin-bottom: 16px;
+}
+
+.card-icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .card-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+.card-desc {
+    width: 100%;
+    text-align: center;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text-on-green);
+}
+
+.package-list {
+    list-style: disc;
+    width: 100%;
+    padding-left: 18px;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--text-on-green);
+}
+
+    .package-list li + li {
+        margin-top: 6px;
+    }
+
+/* --- Rodapé --- */
+.footer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding-bottom: 56px;
+}
+
+.footer-tagline {
+    font-size: 0.98rem;
+    font-weight: 500;
+    margin-bottom: 32px;
+}
+
+.footer-brand {
+    margin-bottom: 36px;
+}
+
+.contact-pill {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 28px;
+    background-color: var(--lime-green);
+    padding: 12px 32px;
+    border-radius: 999px;
+    margin-bottom: 28px;
+}
+
+.contact-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text-on-green);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+.icon-circle {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--dark-black);
+    color: var(--lime-green);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+    .icon-circle svg {
+        width: 16px;
+        height: 16px;
+    }
+
+.work-with-us {
+    margin-bottom: 34px;
+}
+
+.work-label {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.work-email {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-page);
+    font-weight: 500;
+    font-size: 0.95rem;
+}
+
+    .work-email svg {
+        width: 20px;
+        height: 20px;
+    }
+
+.socials-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 10px;
+}
+
+.social-icons {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+    .social-icons a {
+        color: var(--social-color);
+        display: inline-flex;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+        .social-icons a:hover {
+            transform: scale(1.12);
+            color: var(--lime-green);
+        }
+
+    .social-icons svg {
+        width: 24px;
+        height: 24px;
+    }
+
+/* --- Chatbot Flutuante --- */
+.chatbot-wrapper {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 12px;
+}
+
+.chatbot-fab {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 0.2s ease;
+}
+
+    .chatbot-fab:hover {
+        transform: translateY(-3px);
+    }
+
+.chatbot-fab-bubble {
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 1.05rem;
+    box-shadow: 0 8px 24px var(--shadow-color);
+}
+
+.chatbot-window {
+    width: min(360px, calc(100vw - 32px));
+    background-color: var(--bg-page);
+    color: var(--text-page);
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    border-radius: 18px;
+    box-shadow: 0 16px 40px var(--shadow-color);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+    .chatbot-window[hidden] {
+        display: none;
+    }
+
+.chatbot-header {
+    background-color: var(--dark-black);
+    color: #ffffff;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.chatbot-header-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.chatbot-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.2;
+}
+
+.chatbot-status {
+    font-size: 0.74rem;
+    color: var(--lime-green);
+}
+
+.chatbot-close {
+    background: transparent;
+    border: none;
+    color: #ffffff;
+    font-size: 1.4rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 2px 6px;
+}
+
+    .chatbot-close:hover {
+        color: var(--lime-green);
+    }
+
+.chatbot-messages {
+    padding: 14px;
+    max-height: 260px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.chat-msg {
+    max-width: 86%;
+    padding: 10px 13px;
+    border-radius: 14px;
+    font-size: 0.84rem;
+    line-height: 1.42;
+}
+
+.chat-msg--bot {
+    align-self: flex-start;
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+    border-bottom-left-radius: 4px;
+}
+
+.chat-msg--user {
+    align-self: flex-end;
+    background-color: var(--dark-black);
+    color: #ffffff;
+    border: 1px solid var(--bubble-border);
+    border-bottom-right-radius: 4px;
+}
+
+.chatbot-quick-replies {
+    padding: 0 14px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.quick-reply-btn {
+    background-color: transparent;
+    color: var(--text-page);
+    border: 1px solid rgba(128, 128, 128, 0.4);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+    .quick-reply-btn:hover {
+        background-color: var(--lime-green);
+        color: var(--text-on-green);
+        border-color: var(--lime-green);
+    }
+
+.chatbot-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px 12px 12px;
+    border-top: 1px solid rgba(128, 128, 128, 0.22);
+}
+
+.chatbot-input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 128, 128, 0.35);
+    background-color: transparent;
+    color: var(--text-page);
+    font-family: 'Inter', sans-serif;
+    font-size: 0.84rem;
+    outline: none;
+}
+
+    .chatbot-input:focus {
+        border-color: var(--lime-green);
+    }
+
+.chatbot-send {
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 999px;
+    padding: 8px 16px;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+    .chatbot-send:hover {
+        background-color: var(--lime-green-hover);
+    }
+
+/* --- Responsividade (Tablet e Celular) --- */
+@media (max-width: 900px) {
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding-bottom: 64px;
+    }
+
+    .hero-brand {
+        padding-right: 0;
+        margin-top: 20px;
+    }
+
+    .speech-bubble--lg {
+        font-size: 2.6rem;
+        padding: 12px 26px;
+    }
+
+    .brand-shadow {
+        width: 240px;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+        margin: 0 auto;
+    }
+
+    .contact-pill {
+        border-radius: 20px;
+        padding: 16px 24px;
+        gap: 16px;
+    }
+}
+
+/* --- Preço e botão contratar --- */
+.package-price {
+    font-size: 1.7rem;
+    font-weight: 700;
+    color: var(--text-on-green);
+    margin-bottom: 16px;
+}
+
+    .package-price span {
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
+
+.btn-contratar {
+    margin-top: auto;
+    padding: 10px 36px;
+    border-radius: 999px;
+    border: 1px solid var(--dark-black);
+    background-color: var(--dark-black);
+    color: var(--lime-green);
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+    .btn-contratar:hover {
+        transform: translateY(-2px);
+    }
+
+.package-list {
+    margin-bottom: 22px;
+}
+
+.status-msg {
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 500;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+}
+
+.package-card {
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.package-card--selected {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 18px 36px var(--shadow-color);
+    outline: 3px solid var(--dark-black);
+    outline-offset: 3px;
+}
+
+    .package-card--selected::before {
+        content: '✓ Selecionado';
+        position: absolute;
+        top: -14px;
+        right: 18px;
+        background-color: var(--dark-black);
+        color: var(--lime-green);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+    }
+
+.packages:has(.package-card--selected) .package-card:not(.package-card--selected) {
+    opacity: 0.55;
+}
