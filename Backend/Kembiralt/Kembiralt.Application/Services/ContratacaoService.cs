@@ -55,13 +55,28 @@ public class ContratacaoService
             CnpjValidator.SomenteDigitos(request.Telefone),
             chaveIdempotencia!);
 
-        var pagamento = new Pagamento(contratacao.Id, _gateway.Nome, _gateway.Simulado);
+        var ultimosDigitos = request.Cartao is null
+            ? null
+            : CartaoValidator.UltimosDigitos(request.Cartao);
+
+        var pagamento = new Pagamento(
+            contratacao.Id,
+            _gateway.Nome,
+            _gateway.Simulado,
+            request.FormaPagamento,
+            ultimosDigitos);
         await _contratacoes.AdicionarAsync(contratacao, pagamento, cancellationToken);
 
         try
         {
-            var resultado = await _gateway.CriarPixAsync(contratacao, cancellationToken);
-            pagamento.RegistrarInicio(resultado.TransacaoId, resultado.QrCode, resultado.PayUrl);
+            var resultado = await _gateway.CriarPagamentoAsync(
+                contratacao, request.FormaPagamento, request.Cartao, cancellationToken);
+            pagamento.RegistrarInicio(
+                resultado.TransacaoId,
+                resultado.QrCode,
+                resultado.PayUrl,
+                resultado.LinhaDigitavel,
+                resultado.VencimentoUtc);
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -75,9 +90,9 @@ public class ContratacaoService
         await _contratacoes.SalvarAsync(cancellationToken);
 
         _logger.LogInformation(
-            "Contratacao criada {ContratacaoId} pacote {PacoteId} valor {ValorCentavos} gateway {Gateway} simulado {Simulado} status {Status}",
+            "Contratacao criada {ContratacaoId} pacote {PacoteId} valor {ValorCentavos} gateway {Gateway} simulado {Simulado} forma {FormaPagamento} status {Status}",
             contratacao.Id, contratacao.PacoteId, contratacao.ValorCentavos,
-            _gateway.Nome, _gateway.Simulado, contratacao.Status);
+            _gateway.Nome, _gateway.Simulado, request.FormaPagamento, contratacao.Status);
 
         return (Mapear(contratacao, pacote.Nome, pagamento), true);
     }
@@ -171,6 +186,13 @@ public class ContratacaoService
         var telefone = CnpjValidator.SomenteDigitos(request.Telefone);
         if (telefone.Length is < 10 or > 11)
             throw new ValidacaoException("Telefone deve ter DDD + número (10 ou 11 dígitos).");
+
+        if (!Enum.IsDefined(request.FormaPagamento))
+            throw new ValidacaoException("Forma de pagamento inválida.");
+
+        if (request.FormaPagamento is FormaPagamento.CartaoCredito or FormaPagamento.CartaoDebito
+            && !CartaoValidator.EhValido(request.Cartao))
+            throw new ValidacaoException("Dados do cartão inválidos.");
     }
 
     private static bool EmailValido(string email)
@@ -187,5 +209,10 @@ public class ContratacaoService
             pagamento?.Status ?? StatusPagamento.Falhou,
             pagamento?.Gateway ?? string.Empty,
             pagamento?.Simulado ?? false,
-            pagamento?.QrCode, pagamento?.PayUrl, contratacao.CriadaEmUtc);
+            pagamento?.Forma ?? FormaPagamento.Pix,
+            pagamento?.QrCode, pagamento?.PayUrl,
+            pagamento?.UltimosDigitosCartao,
+            pagamento?.LinhaDigitavel,
+            pagamento?.VencimentoUtc,
+            contratacao.CriadaEmUtc);
 }

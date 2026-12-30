@@ -6,12 +6,19 @@ public class Pagamento
 {
     private Pagamento() { }
 
-    public Pagamento(Guid contratacaoId, string gateway, bool simulado)
+    public Pagamento(
+        Guid contratacaoId,
+        string gateway,
+        bool simulado,
+        FormaPagamento forma,
+        string? ultimosDigitosCartao = null)
     {
         Id = Guid.NewGuid();
         ContratacaoId = contratacaoId;
         Gateway = gateway;
         Simulado = simulado;
+        Forma = forma;
+        UltimosDigitosCartao = ultimosDigitosCartao;
         Status = StatusPagamento.Processando;
         CriadoEmUtc = DateTime.UtcNow;
         AtualizadoEmUtc = CriadoEmUtc;
@@ -25,15 +32,26 @@ public class Pagamento
     public string? GatewayTransacaoId { get; private set; }
     public string? QrCode { get; private set; }
     public string? PayUrl { get; private set; }
+    public FormaPagamento Forma { get; private set; }
+    public string? UltimosDigitosCartao { get; private set; }
+    public string? LinhaDigitavel { get; private set; }
+    public DateTime? VencimentoUtc { get; private set; }
     public DateTime CriadoEmUtc { get; private set; }
     public DateTime AtualizadoEmUtc { get; private set; }
 
-    public void RegistrarInicio(string? gatewayTransacaoId, string? qrCode, string? payUrl)
+    public void RegistrarInicio(
+        string? gatewayTransacaoId,
+        string? qrCode,
+        string? payUrl,
+        string? linhaDigitavel = null,
+        DateTime? vencimentoUtc = null)
     {
         GarantirProcessando();
         GatewayTransacaoId = gatewayTransacaoId;
         QrCode = qrCode;
         PayUrl = payUrl;
+        LinhaDigitavel = linhaDigitavel;
+        VencimentoUtc = vencimentoUtc;
         AtualizadoEmUtc = DateTime.UtcNow;
     }
 

@@ -1,12 +1,24 @@
-﻿using Kembiralt.Domain.Entities;
+﻿using Kembiralt.Application.DTOs;
+using Kembiralt.Domain.Entities;
+using Kembiralt.Domain.Enums;
 
 namespace Kembiralt.Application.Interfaces;
 
-public record GatewayPagamentoResultado(string? TransacaoId, string? QrCode, string? PayUrl);
+public record GatewayPagamentoResultado(
+    string? TransacaoId,
+    string? QrCode,
+    string? PayUrl,
+    string? LinhaDigitavel = null,
+    DateTime? VencimentoUtc = null);
 
 public interface IGatewayPagamento
 {
     string Nome { get; }
     bool Simulado { get; }
-    Task<GatewayPagamentoResultado> CriarPixAsync(Contratacao contratacao, CancellationToken cancellationToken);
+
+    Task<GatewayPagamentoResultado> CriarPagamentoAsync(
+        Contratacao contratacao,
+        FormaPagamento forma,
+        DadosCartaoRequest? cartao,
+        CancellationToken cancellationToken);
 }

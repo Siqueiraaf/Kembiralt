@@ -3,8 +3,10 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Kembiralt.Application.DTOs;
 using Kembiralt.Application.Interfaces;
 using Kembiralt.Domain.Entities;
+using Kembiralt.Domain.Enums;
 
 namespace Kembiralt.Infrastructure.Gateways;
 
@@ -27,9 +29,16 @@ public class PagsmileGatewayPagamento : IGatewayPagamento
     public string Nome => "pagsmile";
     public bool Simulado => false;
 
-    public async Task<GatewayPagamentoResultado> CriarPixAsync(
-        Contratacao contratacao, CancellationToken cancellationToken)
+    public async Task<GatewayPagamentoResultado> CriarPagamentoAsync(
+        Contratacao contratacao,
+        FormaPagamento forma,
+        DadosCartaoRequest? cartao,
+        CancellationToken cancellationToken)
     {
+        if (forma != FormaPagamento.Pix)
+            throw new InvalidOperationException(
+                $"O gateway Pagsmile está configurado apenas para Pix; forma solicitada: {forma}.");
+
         var payload = new Dictionary<string, object?>
         {
             ["app_id"] = _appId,
