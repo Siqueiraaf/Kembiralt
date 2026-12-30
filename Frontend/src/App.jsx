@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import Pacotes from './components/Pacotes';
 import Checkout from './components/Checkout';
 import PagamentoPix from './components/PagamentoPix';
+import Chatbot from './components/Chatbot';
 
 export default function App() {
     const [tema, setTema] = useState(
@@ -52,6 +53,7 @@ export default function App() {
 
             </main>
             <Footer />
+            <Chatbot onContratar={selecionarPacote} />
         </>
     );
 }
