@@ -3,8 +3,18 @@ using Kembiralt.Application.Services;
 using Kembiralt.Infrastructure;
 using Kembiralt.Infrastructure.Data;
 using System.Text.Json.Serialization;
+using Serilog;
+using Serilog.Formatting.Json;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSerilog(config => config
+    .MinimumLevel.Information()
+    .MinimumLevel.Override("Microsoft.AspNetCore", Serilog.Events.LogEventLevel.Warning)
+    .MinimumLevel.Override("Microsoft.EntityFrameworkCore", Serilog.Events.LogEventLevel.Warning)
+    .Enrich.FromLogContext()
+    .Enrich.WithProperty("Aplicacao", "Kembiralt.Api")
+    .WriteTo.Console(new JsonFormatter()));
 
 builder.Services
     .AddControllers()
@@ -28,6 +38,12 @@ builder.Services.AddCors(options =>
 });
 
 var app = builder.Build();
+
+app.UseSerilogRequestLogging(options =>
+{
+    options.EnrichDiagnosticContext = (diagnostico, http) =>
+        diagnostico.Set("TraceId", http.TraceIdentifier);
+});
 
 app.UseMiddleware<TratamentoErrosMiddleware>();
 
