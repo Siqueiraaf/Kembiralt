@@ -1,10 +1,13 @@
+using Kembiralt.Application.DTOs;
 using Kembiralt.Api.Middlewares;
 using Kembiralt.Application.Services;
 using Kembiralt.Infrastructure;
 using Kembiralt.Infrastructure.Data;
+using System.Reflection;
 using System.Text.Json.Serialization;
 using Serilog;
 using Serilog.Formatting.Json;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -22,7 +25,25 @@ builder.Services
         options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new OpenApiInfo
+    {
+        Title = "Kembiralt API",
+        Version = "v1",
+        Description = "Contratação de pacotes de serviços de experiência do cliente, " +
+            "com checkout em duas etapas e pagamento via Pix, cartão de crédito " +
+            "(em até 3x sem juros), cartão de débito ou boleto. O preço mora no " +
+            "backend, a criação é idempotente e o pagamento padrão é uma simulação " +
+            "identificada (gateway mock), com adapter Pagsmile sandbox atrás da " +
+            "mesma interface."
+    });
+
+    var xml = $"{Assembly.GetExecutingAssembly().GetName().Name}.xml";
+    var caminhoXml = Path.Combine(AppContext.BaseDirectory, xml);
+    if (File.Exists(caminhoXml))
+        options.IncludeXmlComments(caminhoXml);
+});
 
 var connectionString = builder.Configuration.GetConnectionString("Default") ?? "Data Source=kembiralt.db";
 builder.Services.AddInfrastructure(connectionString);

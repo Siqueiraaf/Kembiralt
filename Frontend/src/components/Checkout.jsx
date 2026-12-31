@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { criarContratacao } from '../services/api';
 
 const FORM_INICIAL = {
@@ -66,7 +66,7 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
     const [enviando, setEnviando] = useState(false);
     const [etapa, setEtapa] = useState(1);
     const [erroEnvio, setErroEnvio] = useState('');
-    const chaveRef = useRef(null);
+    const [chaveIdempotencia, setChaveIdempotencia] = useState(null);
 
     function mascarar(campo, valor) {
         if (campo === 'cnpj') {
@@ -97,7 +97,7 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
     function alterar(campo, valor) {
         setForm((atual) => ({ ...atual, [campo]: mascarar(campo, valor) }));
         setErros((atual) => ({ ...atual, [campo]: undefined }));
-        chaveRef.current = null;
+        setChaveIdempotencia(null);
     }
 
     function prosseguir() {
@@ -118,7 +118,8 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
         setErros(errosValidacao);
         if (Object.keys(errosValidacao).length > 0) return;
 
-        if (!chaveRef.current) chaveRef.current = crypto.randomUUID();
+        const chaveAtual = chaveIdempotencia ?? crypto.randomUUID();
+        setChaveIdempotencia(chaveAtual);
 
         const dados = {
             pacoteId: pacote.id,
@@ -146,7 +147,7 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
         setEnviando(true);
         setErroEnvio('');
         try {
-            const contratacao = await criarContratacao(dados, chaveRef.current);
+            const contratacao = await criarContratacao(dados, chaveAtual);
             onCriada(contratacao);
         } catch (e) {
             setErroEnvio(e.message);
@@ -242,55 +243,55 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
 
                 {etapa === 2 && (
                     <>
-                <h3 className="checkout-secao">2. Pagamento</h3>
+                        <h3 className="checkout-secao">2. Pagamento</h3>
 
-                <fieldset className="campo formas-pagamento">
-                    <legend>Forma de pagamento</legend>
-                    <div className="formas-opcoes">
-                        {FORMAS.map((forma) => (
-                            <label className="forma-opcao" key={forma.valor}>
-                                <input
-                                    type="radio"
-                                    name="formaPagamento"
-                                    value={forma.valor}
-                                    checked={form.formaPagamento === forma.valor}
-                                    onChange={(e) => alterar('formaPagamento', e.target.value)}
-                                />
-                                {forma.rotulo}
-                            </label>
-                        ))}
-                    </div>
-                </fieldset>
+                        <fieldset className="campo formas-pagamento">
+                            <legend>Forma de pagamento</legend>
+                            <div className="formas-opcoes">
+                                {FORMAS.map((forma) => (
+                                    <label className="forma-opcao" key={forma.valor}>
+                                        <input
+                                            type="radio"
+                                            name="formaPagamento"
+                                            value={forma.valor}
+                                            checked={form.formaPagamento === forma.valor}
+                                            onChange={(e) => alterar('formaPagamento', e.target.value)}
+                                        />
+                                        {forma.rotulo}
+                                    </label>
+                                ))}
+                            </div>
+                        </fieldset>
 
-                {ehCartao(form.formaPagamento) && camposCartao.map(renderizarCampo)}
+                        {ehCartao(form.formaPagamento) && camposCartao.map(renderizarCampo)}
 
-                {form.formaPagamento === 'CartaoCredito' && (
-                    <div className="campo">
-                        <label htmlFor="parcelas">Parcelas</label>
-                        <select
-                            id="parcelas"
-                            value={form.parcelas}
-                            onChange={(e) => alterar('parcelas', e.target.value)}
-                        >
-                            {[1, 2, 3].map((n) => (
-                                <option key={n} value={n}>
-                                    {n}x de {formatarPreco(Math.ceil(pacote.precoMensal / n))} sem juros
-                                </option>
-                            ))}
-                        </select>
-                    </div>
-                )}
+                        {form.formaPagamento === 'CartaoCredito' && (
+                            <div className="campo">
+                                <label htmlFor="parcelas">Parcelas</label>
+                                <select
+                                    id="parcelas"
+                                    value={form.parcelas}
+                                    onChange={(e) => alterar('parcelas', e.target.value)}
+                                >
+                                    {[1, 2, 3].map((n) => (
+                                        <option key={n} value={n}>
+                                            {n}x de {formatarPreco(Math.ceil(pacote.precoMensal / n))} sem juros
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
+                        )}
 
-                {erroEnvio && <p className="campo-erro">{erroEnvio}</p>}
+                        {erroEnvio && <p className="campo-erro">{erroEnvio}</p>}
 
-                <div className="checkout-acoes">
-                    <button type="button" className="btn-cancelar" onClick={() => setEtapa(1)}>
-                        Voltar
-                    </button>
-                    <button className="btn-primary" type="submit" disabled={enviando}>
-                        {enviando ? 'Gerando pagamento…' : rotuloBotao}
-                    </button>
-                </div>
+                        <div className="checkout-acoes">
+                            <button type="button" className="btn-cancelar" onClick={() => setEtapa(1)}>
+                                Voltar
+                            </button>
+                            <button className="btn-primary" type="submit" disabled={enviando}>
+                                {enviando ? 'Gerando pagamento…' : rotuloBotao}
+                            </button>
+                        </div>
                     </>
                 )}
             </form>
