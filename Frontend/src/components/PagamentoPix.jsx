@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import {
     cancelarContratacao,
     obterContratacao,
@@ -98,6 +99,11 @@ export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
                             </p>
                         ) : (
                             <>
+                                {forma === 'Pix' && contratacao.qrCode && (
+                                    <div className="pix-qrcode">
+                                        <QRCodeSVG value={contratacao.qrCode} size={256} marginSize={4} />
+                                    </div>
+                                )}
                                 <code className="pix-codigo">{codigoCopiavel}</code>
                                 {forma === 'Boleto' && contratacao.vencimentoUtc && (
                                     <p className="pix-aviso">
