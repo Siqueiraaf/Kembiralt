@@ -17,7 +17,7 @@ foco em .NET e React.
 - **Banco de dados:** SQLite com Entity Framework Core
 - **Documentação da API:** Swagger/OpenAPI
 - **Pagamento:** Pix, crédito em até 3x sem juros, débito e boleto atrás
-  de uma interface de gateway, com adapter Pagsmile (sandbox) e
+  de uma interface de gateway, com adapter Asaas (sandbox) e
   simulação identificada como padrão (ver seção Pagamento)
 - **Logs:** Serilog em JSON, com log de requisições e eventos de negócio
   sem dados sensíveis
@@ -125,17 +125,22 @@ implementações:
   `SIMULADO-BOLETO-{id}` com vencimento em 3 dias e transação simulada
   de cartão. A tela avisa que é ambiente de teste e os botões de simular
   aprovação/recusa permitem exercitar os estados finais.
-- **`PagsmileGatewayPagamento`:** adapter para a sandbox da Pagsmile
-  (`POST /trade/pay`, Pix, autenticação Basic), selecionado por variável
-  de ambiente. Ele atende somente Pix; pedir outra forma com ele ativo
-  retorna erro claro, em vez de fingir suporte.
+- **`AsaasGatewayPagamento`:** adapter para a API do Asaas, selecionado
+  por variável de ambiente. Ele cria o cliente e a cobrança no gateway:
+  Pix com QR Code dinâmico (`payload` de
+  `GET /payments/{id}/pixQrCode`), boleto com linha digitável e cartão
+  de crédito em até 3x (`installmentCount` + `totalValue`), com o cartão
+  aprovado na hora já marcando a contratação como paga. Cartão de débito
+  não é aceito diretamente pela API do Asaas, então com esse gateway ele
+  retorna erro claro, em vez de fingir suporte; no mock, débito continua
+  funcionando para demonstração.
 
-**Limitação atual:** não tive acesso a credenciais sandbox da Pagsmile
-neste projeto, então o adapter não foi exercitado contra a sandbox e
-a confirmação de status via consulta/webhook ainda não foi implementada.
-Por isso o padrão é a simulação identificada. Com
-`PAYMENT_GATEWAY=pagsmile` e as credenciais no ambiente, a criação do Pix
-passa a usar a sandbox sem mudança de código; sem credenciais, a API se
+**Limitação atual:** o adapter foi implementado contra a documentação da
+sandbox do Asaas, mas ainda não foi exercitado com uma chave sandbox, e
+a confirmação de status de Pix/boleto via webhook ainda não foi
+implementada. Por isso o padrão é a simulação identificada. Com
+`PAYMENT_GATEWAY=asaas` e `ASAAS_API_KEY` no ambiente, as cobranças
+passam a usar a sandbox sem mudança de código; sem a chave, a API se
 recusa a subir nesse modo, em vez de fingir um pagamento real.
 
 ### Variáveis de ambiente
@@ -144,11 +149,9 @@ Documentadas em `.env.example` (raiz) e `Frontend/.env.example`:
 
 | Variável | Descrição |
 |---|---|
-| `PAYMENT_GATEWAY` | `mock` (padrão) ou `pagsmile` |
-| `PAGSMILE_BASE_URL` | URL da sandbox (padrão: `https://gateway-test.pagsmile.com`) |
-| `PAGSMILE_APP_ID` | Credencial da sandbox (somente no backend) |
-| `PAGSMILE_SECURITY_KEY` | Credencial da sandbox (somente no backend) |
-| `PAGSMILE_NOTIFY_URL` | URL de notificação opcional |
+| `PAYMENT_GATEWAY` | `mock` (padrão) ou `asaas` |
+| `ASAAS_BASE_URL` | URL da API (padrão: sandbox `https://api-sandbox.asaas.com/v3`) |
+| `ASAAS_API_KEY` | Chave da sandbox (somente no backend, nunca commitada) |
 | `VITE_API_URL` | URL da API para o frontend (padrão: `http://localhost:5080`) |
 
 Nenhum segredo fica no repositório nem é exposto ao navegador.
@@ -188,6 +191,7 @@ Testes manuais executados durante o desenvolvimento:
 - Logs estruturados em JSON no console da API, sem dados sensíveis
 - Chatbot recomendando pacote e abrindo o checkout com ele selecionado
 - `PAYMENT_GATEWAY=pagsmile` sem credenciais recusando a subida da API
+  (gateway anterior, depois substituído pelo adapter Asaas)
 - Aplicação completa rodando via `docker compose up --build`, com
   contratação e simulação de aprovação feitas nos containers
 - QR code do Pix desenhado na tela e lido pela câmera do celular
@@ -195,7 +199,7 @@ Testes manuais executados durante o desenvolvimento:
 
 ## Uso de IA
 
-Usei IA (Muse, da Meta) e (Gemini, da Google) como apoio durante o desenvolvimento: para
+Usei IA (Muse, da Meta) e (Gemini do Google) como apoio durante o desenvolvimento: para
 discutir o fluxo da aplicação, revisar decisões de arquitetura, tirar
 dúvidas de sintaxe e resolver erros que apareceram nos testes. A maior
 parte do código eu escrevi e testei no Visual Studio, passo a passo, em
@@ -218,17 +222,20 @@ depois revisadas, integradas e testadas por mim:
 - a exibição do QR code do Pix na tela de pagamento
   (`PagamentoPix.jsx`, com a biblioteca `qrcode.react`), desenhando o
   código retornado pelo backend;
+- a collection do Postman em `docs/postman` (formato YAML v3);
+- o adapter do Asaas (`AsaasGatewayPagamento.cs`) e os campos de CEP e
+  número do endereço do titular no checkout de crédito;
 - a revisão deste README;
 - o favicon, a partir da identidade visual do projeto.
 
 Nenhuma credencial ou dado real foi usado no projeto. O pagamento roda
-em simulação identificada porque não tive acesso a credenciais sandbox
-do gateway neste projeto. Consigo explicar as decisões tomadas:
-camadas, preço no backend, idempotência, estados do pagamento e a
-limitação do gateway.
+em simulação identificada por padrão; o adapter do Asaas está pronto
+para a sandbox, aguardando o teste com uma chave sandbox. Consigo
+explicar as decisões tomadas: camadas, preço no backend, idempotência,
+estados do pagamento e as limitações do gateway (débito e webhook).
 
 ## Autor
 
-**Rafael Siqueira** — desenvolvedor .NET/C#
+**Rafael Siqueira** — desenvolvedor full stack (.NET/C# e React).
 [GitHub](https://github.com/Siqueiraaf) ·
 [LinkedIn](https://www.linkedin.com/in/rafael-siqueira-developer)
