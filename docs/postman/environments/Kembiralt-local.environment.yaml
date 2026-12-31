@@ -1,0 +1,5 @@
+name: Kembiralt local
+values:
+  - key: baseUrl
+    value: http://localhost:5080
+    enabled: true

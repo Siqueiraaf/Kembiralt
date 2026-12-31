@@ -1,0 +1,11 @@
+$kind: collection
+name: Kembiralt API
+description: |-
+  Collection da API do Kembiralt — contratação de pacotes com Pix, crédito em até 3x, débito e boleto (simulação identificada).
+
+  Como usar: suba a API (docker compose up --build ou dotnet run), rode 'Listar pacotes', crie uma contratação em qualquer forma de pagamento (o id é salvo automaticamente na variável contratacaoId) e use as requisições de consulta, simulação e cancelamento.
+
+  O preço nunca é enviado pelo cliente: só o pacoteId. A criação exige o header Idempotency-Key.
+variables:
+  baseUrl: http://localhost:5080
+  contratacaoId: ""

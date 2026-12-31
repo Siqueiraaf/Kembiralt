@@ -1,0 +1,5 @@
+$kind: http-request
+description: Cancela aguardando pagamento. Contratação paga retorna 409.
+url: "{{baseUrl}}/api/contratacoes/{{contratacaoId}}/cancelar"
+method: POST
+order: 8000

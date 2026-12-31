@@ -1,0 +1,13 @@
+$kind: http-request
+description: Somente em modo simulação (mock).
+url: "{{baseUrl}}/api/contratacoes/{{contratacaoId}}/simular-pagamento"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "resultado": "Aprovado"
+    }
+order: 6000

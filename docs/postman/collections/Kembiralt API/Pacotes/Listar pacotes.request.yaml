@@ -1,0 +1,5 @@
+$kind: http-request
+description: Lista os pacotes ativos com precoMensal em centavos, vindos do banco.
+url: "{{baseUrl}}/api/pacotes"
+method: GET
+order: 1000

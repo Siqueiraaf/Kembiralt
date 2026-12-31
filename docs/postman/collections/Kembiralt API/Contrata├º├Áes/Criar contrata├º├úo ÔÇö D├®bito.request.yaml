@@ -1,0 +1,37 @@
+$kind: http-request
+description: Débito não aceita parcelamento (parcelas deve ser 1).
+url: "{{baseUrl}}/api/contratacoes"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Idempotency-Key
+    value: "{{$guid}}"
+    description: Chave única da tentativa; repetir a mesma chave retorna a contratação existente
+body:
+  type: json
+  content: |-
+    {
+      "pacoteId": 2,
+      "empresa": "Clínica Exemplo LTDA",
+      "nomeResponsavel": "Maria Silva",
+      "email": "maria@clinicaexemplo.com.br",
+      "cnpj": "11.222.333/0001-81",
+      "telefone": "(21) 99999-8888",
+      "formaPagamento": "CartaoDebito",
+      "parcelas": 1,
+      "cartao": {
+        "numero": "4242 4242 4242 4242",
+        "titular": "MARIA SILVA",
+        "validade": "12/30",
+        "cvv": "123"
+      }
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      const json = pm.response.json();
+      if (json.id) pm.collectionVariables.set('contratacaoId', json.id);
+      pm.test('status 200 ou 201', () => pm.expect(pm.response.code).to.be.oneOf([200,201]));
+    language: text/javascript
+order: 3000

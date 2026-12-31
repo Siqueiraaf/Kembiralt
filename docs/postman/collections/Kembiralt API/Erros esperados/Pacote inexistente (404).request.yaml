@@ -1,0 +1,24 @@
+$kind: http-request
+description: Espera 404.
+url: "{{baseUrl}}/api/contratacoes"
+method: POST
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: Idempotency-Key
+    value: "{{$guid}}"
+    description: Chave única da tentativa; repetir a mesma chave retorna a contratação existente
+body:
+  type: json
+  content: |-
+    {
+      "pacoteId": 999,
+      "empresa": "Clínica Exemplo LTDA",
+      "nomeResponsavel": "Maria Silva",
+      "email": "maria@clinicaexemplo.com.br",
+      "cnpj": "11.222.333/0001-81",
+      "telefone": "(21) 99999-8888",
+      "formaPagamento": "Pix",
+      "parcelas": 1
+    }
+order: 3000

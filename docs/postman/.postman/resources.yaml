@@ -1,0 +1,7 @@
+# Use this workspace to collaborate
+workspace:
+  id: 50b021db-0fa2-408f-aedc-fd5ee94cb1fa
+
+localResources:
+  environments:
+    - ../environments/Kembiralt-local.environment.yaml
