@@ -1,6 +1,6 @@
 ﻿namespace Kembiralt.Application.DTOs;
 
-public record PacoteResponse(
+public record PacoteResponseDto(
     int Id,
     string Nome,
     string Nivel,

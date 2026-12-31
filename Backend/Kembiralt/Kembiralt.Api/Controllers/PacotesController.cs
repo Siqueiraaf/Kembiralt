@@ -13,8 +13,8 @@ public class PacotesController : ControllerBase
     public PacotesController(PacoteService service) => _service = service;
 
     [HttpGet]
-    [ProducesResponseType(typeof(IReadOnlyList<PacoteResponse>), StatusCodes.Status200OK)]
-    public async Task<ActionResult<IReadOnlyList<PacoteResponse>>> Listar(CancellationToken cancellationToken)
+    [ProducesResponseType(typeof(IReadOnlyList<PacoteResponseDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<PacoteResponseDto>>> Listar(CancellationToken cancellationToken)
     {
         var pacotes = await _service.ListarAsync(cancellationToken);
         return Ok(pacotes);

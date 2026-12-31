@@ -13,13 +13,28 @@ export default function App() {
         () => localStorage.getItem('kembiralt-tema') || 'light'
     );
     const [pacoteSelecionado, setPacoteSelecionado] = useState(null);
+    const [checkoutAberto, setCheckoutAberto] = useState(false);
     const [contratacao, setContratacao] = useState(null);
 
+    // Clicar no card só destaca: o cliente navega livre entre os pacotes.
     function selecionarPacote(pacote) {
         setPacoteSelecionado(pacote);
+    }
+
+    // Só o botão Contratar (ou o chatbot) abre o formulário.
+    function contratarPacote(pacote) {
+        setPacoteSelecionado(pacote);
         setContratacao(null);
+        setCheckoutAberto(true);
         setTimeout(() => {
             document.getElementById('checkout')?.scrollIntoView({ behavior: 'smooth' });
+        }, 50);
+    }
+
+    function trocarPacote() {
+        setCheckoutAberto(false);
+        setTimeout(() => {
+            document.getElementById('pacotes')?.scrollIntoView({ behavior: 'smooth' });
         }, 50);
     }
 
@@ -39,12 +54,17 @@ export default function App() {
                 <Hero />
                 <Servicos />
                 <Pacotes
-                    onContratar={selecionarPacote}
+                    onSelecionar={selecionarPacote}
+                    onContratar={contratarPacote}
                     pacoteSelecionadoId={pacoteSelecionado?.id}
                 />
 
-                {pacoteSelecionado && !contratacao && (
-                    <Checkout pacote={pacoteSelecionado} onCriada={setContratacao} />
+                {checkoutAberto && pacoteSelecionado && !contratacao && (
+                    <Checkout
+                        pacote={pacoteSelecionado}
+                        onCriada={setContratacao}
+                        onTrocarPacote={trocarPacote}
+                    />
                 )}
 
                 {contratacao && (
@@ -53,7 +73,7 @@ export default function App() {
 
             </main>
             <Footer />
-            <Chatbot onContratar={selecionarPacote} />
+            <Chatbot onContratar={contratarPacote} />
         </>
     );
 }

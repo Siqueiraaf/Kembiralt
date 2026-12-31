@@ -8,7 +8,16 @@ public record CriarContratacaoRequest(
     string NomeResponsavel,
     string Email,
     string Cnpj,
-    string Telefone);
+    string Telefone,
+    FormaPagamento FormaPagamento = FormaPagamento.Pix,
+    DadosCartaoRequest? Cartao = null,
+    int Parcelas = 1);
+
+public record DadosCartaoRequest(
+    string Numero,
+    string NomeTitular,
+    string Validade,
+    string Cvv);
 
 public record ContratacaoResponse(
     Guid Id,
@@ -19,8 +28,14 @@ public record ContratacaoResponse(
     StatusPagamento StatusPagamento,
     string Gateway,
     bool PagamentoSimulado,
+    FormaPagamento FormaPagamento,
     string? QrCode,
     string? PayUrl,
+    string? UltimosDigitosCartao,
+    string? LinhaDigitavel,
+    DateTime? VencimentoUtc,
+    int Parcelas,
+    int ValorParcelaCentavos,
     DateTime CriadaEmUtc);
 
 public enum ResultadoSimulacao { Aprovado, Recusado }

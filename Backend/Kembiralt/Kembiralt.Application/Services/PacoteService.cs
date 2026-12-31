@@ -9,12 +9,12 @@ public class PacoteService
 
     public PacoteService(IPacoteRepository repository) => _repository = repository;
 
-    public async Task<IReadOnlyList<PacoteResponse>> ListarAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PacoteResponseDto>> ListarAsync(CancellationToken cancellationToken)
     {
         var pacotes = await _repository.ListarAtivosAsync(cancellationToken);
 
         return pacotes
-            .Select(pacote => new PacoteResponse(
+            .Select(pacote => new PacoteResponseDto(
                 pacote.Id,
                 pacote.Nome,
                 pacote.Nivel,
