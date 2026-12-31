@@ -9,9 +9,9 @@
     --social-color: #0a0a0a;
     --shadow-color: rgba(0, 0, 0, 0.24);
     --bubble-border: transparent;
+    --border-soft: rgba(128, 128, 128, 0.35);
 }
 
-/* Variáveis do Modo Escuro */
 [data-theme="dark"] {
     --bg-page: #121314;
     --text-page: #f2f2f2;
@@ -52,7 +52,30 @@ body {
     color: var(--text-page);
 }
 
-/* --- Logotipo Balão de Fala --- */
+.section-title {
+    text-align: center;
+    font-size: clamp(2rem, 3.5vw, 2.75rem);
+    margin-bottom: 12px;
+}
+
+.section-subtitle {
+    text-align: center;
+    font-size: 0.98rem;
+    color: var(--text-muted);
+    max-width: 680px;
+    margin: 0 auto 44px;
+}
+
+.status-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
 .speech-bubble {
     position: relative;
     display: inline-flex;
@@ -60,7 +83,6 @@ body {
     justify-content: center;
     background-color: var(--dark-black);
     color: #ffffff;
-    font-family: 'Inter', sans-serif;
     font-weight: 400;
     letter-spacing: -0.02em;
     line-height: 1;
@@ -76,8 +98,6 @@ body {
     position: absolute;
     bottom: -8px;
     left: 20%;
-    width: 0;
-    height: 0;
     border-left: 8px solid var(--dark-black);
     border-right: 5px solid transparent;
     border-top: 8px solid var(--dark-black);
@@ -92,11 +112,10 @@ body {
 
     .speech-bubble--sm::after {
         bottom: -5px;
-        left: 20%;
-        border-left: 5px solid var(--dark-black);
-        border-right: 3px solid transparent;
-        border-top: 5px solid var(--dark-black);
-        border-bottom: 3px solid transparent;
+        border-left-width: 5px;
+        border-right-width: 3px;
+        border-top-width: 5px;
+        border-bottom-width: 3px;
     }
 
 .speech-bubble--md {
@@ -113,19 +132,17 @@ body {
 
     .speech-bubble--lg::after {
         bottom: -14px;
-        border-left: 14px solid var(--dark-black);
-        border-right: 8px solid transparent;
-        border-top: 14px solid var(--dark-black);
-        border-bottom: 8px solid transparent;
+        border-left-width: 14px;
+        border-right-width: 8px;
+        border-top-width: 14px;
+        border-bottom-width: 8px;
     }
 
-/* --- Cabeçalho & Botão de Tema --- */
 .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding-top: 32px;
-    padding-bottom: 24px;
+    padding: 32px 0 24px;
 }
 
 .logo-small {
@@ -136,7 +153,7 @@ body {
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--border-soft);
     background-color: transparent;
     color: var(--text-page);
     display: inline-flex;
@@ -170,14 +187,12 @@ body {
     display: block;
 }
 
-/* --- Hero Section --- */
 .hero {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 40px;
-    padding-top: 30px;
-    padding-bottom: 90px;
+    padding: 30px 0 90px;
 }
 
 .hero-content {
@@ -193,27 +208,8 @@ body {
 .hero-subtitle {
     font-size: 1.05rem;
     font-weight: 500;
-    color: var(--text-page);
     margin-bottom: 28px;
 }
-
-.btn-primary {
-    display: inline-block;
-    background-color: var(--lime-green);
-    color: var(--text-on-green);
-    text-decoration: none;
-    font-weight: 600;
-    font-size: 0.95rem;
-    padding: 10px 44px;
-    border-radius: 999px;
-    border: 1px solid rgba(0, 0, 0, 0.25);
-    transition: background-color 0.2s ease, transform 0.2s ease;
-}
-
-    .btn-primary:hover {
-        background-color: var(--lime-green-hover);
-        transform: translateY(-2px);
-    }
 
 .hero-brand {
     display: flex;
@@ -229,22 +225,71 @@ body {
     background: radial-gradient(ellipse at center, var(--shadow-color) 0%, rgba(0, 0, 0, 0) 70%);
 }
 
-/* --- Títulos de Seção --- */
-.section-title {
-    text-align: center;
-    font-size: clamp(2rem, 3.5vw, 2.75rem);
-    margin-bottom: 12px;
+.btn-primary {
+    display: inline-block;
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+    text-decoration: none;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 10px 44px;
+    border-radius: 999px;
+    border: 1px solid rgba(0, 0, 0, 0.25);
+    cursor: pointer;
+    transition: background-color 0.2s ease, transform 0.2s ease;
 }
 
-.section-subtitle {
-    text-align: center;
-    font-size: 0.98rem;
-    color: var(--text-muted);
-    max-width: 680px;
-    margin: 0 auto 44px;
+    .btn-primary:hover {
+        background-color: var(--lime-green-hover);
+        transform: translateY(-2px);
+    }
+
+    .btn-primary:disabled {
+        opacity: 0.6;
+        cursor: wait;
+        transform: none;
+    }
+
+.btn-contratar {
+    margin-top: auto;
+    padding: 10px 36px;
+    border-radius: 999px;
+    border: 1px solid var(--dark-black);
+    background-color: var(--dark-black);
+    color: var(--lime-green);
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
 }
 
-/* --- Grid e Cards Verdes --- */
+    .btn-contratar:hover {
+        transform: translateY(-2px);
+    }
+
+.btn-cancelar {
+    padding: 10px 28px;
+    border-radius: 999px;
+    border: 1px solid rgba(128, 128, 128, 0.5);
+    background-color: transparent;
+    color: var(--text-page);
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+}
+
+.services {
+    padding-bottom: 100px;
+}
+
+.packages .cards-grid {
+    padding-bottom: 110px;
+    align-items: start;
+}
+
 .cards-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -257,16 +302,6 @@ body {
     border-radius: 22px;
 }
 
-/* --- Serviços & Pacotes --- */
-.services {
-    padding-bottom: 100px;
-}
-
-.packages .cards-grid {
-    padding-bottom: 110px;
-    align-items: start;
-}
-
 .service-card,
 .package-card {
     width: 100%;
@@ -276,8 +311,6 @@ body {
     align-items: center;
     justify-content: flex-start;
     text-align: center;
-    min-height: 310px;
-    min-height: 0;
 }
 
 .card-title {
@@ -285,6 +318,30 @@ body {
     font-weight: 700;
     line-height: 1.3;
     margin-bottom: 6px;
+    color: var(--text-on-green);
+}
+
+.card-icon {
+    width: 72px;
+    height: 72px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+    .card-icon svg {
+        width: 100%;
+        height: 100%;
+    }
+
+.card-desc {
+    width: 100%;
+    text-align: center;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.45;
     color: var(--text-on-green);
 }
 
@@ -316,34 +373,23 @@ body {
     margin-bottom: 16px;
 }
 
-.card-icon {
-    width: 72px;
-    height: 72px;
-    margin-bottom: 18px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-}
-
-    .card-icon svg {
-        width: 100%;
-        height: 100%;
-    }
-
-.card-desc {
-    width: 100%;
-    text-align: center;
-    font-size: 0.86rem;
-    font-weight: 500;
-    line-height: 1.45;
+.package-price {
+    font-size: 1.7rem;
+    font-weight: 700;
     color: var(--text-on-green);
+    margin-bottom: 16px;
 }
+
+    .package-price span {
+        font-size: 0.85rem;
+        font-weight: 600;
+    }
 
 .package-list {
     list-style: disc;
     width: 100%;
     padding-left: 18px;
+    margin-bottom: 22px;
     text-align: left;
     font-size: 0.85rem;
     font-weight: 500;
@@ -355,7 +401,35 @@ body {
         margin-top: 6px;
     }
 
-/* --- Rodapé --- */
+.package-card {
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+}
+
+.package-card--selected {
+    transform: translateY(-10px) scale(1.03);
+    box-shadow: 0 18px 36px var(--shadow-color);
+    outline: 3px solid var(--dark-black);
+    outline-offset: 3px;
+}
+
+    .package-card--selected::before {
+        content: '✓ Selecionado';
+        position: absolute;
+        top: -14px;
+        right: 18px;
+        background-color: var(--dark-black);
+        color: var(--lime-green);
+        font-size: 0.76rem;
+        font-weight: 700;
+        padding: 4px 12px;
+        border-radius: 999px;
+    }
+
+.packages:has(.package-card--selected) .package-card:not(.package-card--selected) {
+    opacity: 0.55;
+}
+
 .footer {
     display: flex;
     flex-direction: column;
@@ -466,7 +540,6 @@ body {
         height: 24px;
     }
 
-/* --- Chatbot Flutuante --- */
 .chatbot-wrapper {
     position: fixed;
     right: 24px;
@@ -501,7 +574,7 @@ body {
     width: min(360px, calc(100vw - 32px));
     background-color: var(--bg-page);
     color: var(--text-page);
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--border-soft);
     border-radius: 18px;
     box-shadow: 0 16px 40px var(--shadow-color);
     overflow: hidden;
@@ -599,6 +672,7 @@ body {
     border: 1px solid rgba(128, 128, 128, 0.4);
     border-radius: 999px;
     padding: 5px 11px;
+    font-family: 'Inter', sans-serif;
     font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
@@ -623,7 +697,7 @@ body {
     min-width: 0;
     padding: 8px 12px;
     border-radius: 999px;
-    border: 1px solid rgba(128, 128, 128, 0.35);
+    border: 1px solid var(--border-soft);
     background-color: transparent;
     color: var(--text-page);
     font-family: 'Inter', sans-serif;
@@ -652,122 +726,6 @@ body {
         background-color: var(--lime-green-hover);
     }
 
-/* --- Responsividade (Tablet e Celular) --- */
-@media (max-width: 900px) {
-    .cards-grid {
-        grid-template-columns: repeat(2, 1fr);
-    }
-}
-
-@media (max-width: 640px) {
-    .hero {
-        flex-direction: column;
-        text-align: center;
-        padding-bottom: 64px;
-    }
-
-    .hero-brand {
-        padding-right: 0;
-        margin-top: 20px;
-    }
-
-    .speech-bubble--lg {
-        font-size: 2.6rem;
-        padding: 12px 26px;
-    }
-
-    .brand-shadow {
-        width: 240px;
-    }
-
-    .cards-grid {
-        grid-template-columns: 1fr;
-        max-width: 380px;
-        margin: 0 auto;
-    }
-
-    .contact-pill {
-        border-radius: 20px;
-        padding: 16px 24px;
-        gap: 16px;
-    }
-}
-
-/* --- Preço e botão contratar --- */
-.package-price {
-    font-size: 1.7rem;
-    font-weight: 700;
-    color: var(--text-on-green);
-    margin-bottom: 16px;
-}
-
-    .package-price span {
-        font-size: 0.85rem;
-        font-weight: 600;
-    }
-
-.btn-contratar {
-    margin-top: auto;
-    padding: 10px 36px;
-    border-radius: 999px;
-    border: 1px solid var(--dark-black);
-    background-color: var(--dark-black);
-    color: var(--lime-green);
-    font-family: 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
-    transition: transform 0.2s ease;
-}
-
-    .btn-contratar:hover {
-        transform: translateY(-2px);
-    }
-
-.package-list {
-    margin-bottom: 22px;
-}
-
-.status-msg {
-    text-align: center;
-    color: var(--text-muted);
-    font-weight: 500;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-}
-
-.package-card {
-    position: relative;
-    transition: transform 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
-}
-
-.package-card--selected {
-    transform: translateY(-10px) scale(1.03);
-    box-shadow: 0 18px 36px var(--shadow-color);
-    outline: 3px solid var(--dark-black);
-    outline-offset: 3px;
-}
-
-    .package-card--selected::before {
-        content: '✓ Selecionado';
-        position: absolute;
-        top: -14px;
-        right: 18px;
-        background-color: var(--dark-black);
-        color: var(--lime-green);
-        font-size: 0.76rem;
-        font-weight: 700;
-        padding: 4px 12px;
-        border-radius: 999px;
-    }
-
-.packages:has(.package-card--selected) .package-card:not(.package-card--selected) {
-    opacity: 0.55;
-}
-
-/* --- Checkout --- */
 .checkout {
     padding-bottom: 110px;
 }
@@ -787,22 +745,22 @@ body {
     text-align: left;
 }
 
-    .campo label {
+    .campo > label {
         font-weight: 600;
         color: var(--text-page);
     }
 
-    .campo input {
+    .campo > input {
         padding: 12px 14px;
         border-radius: 12px;
-        border: 1px solid rgba(128, 128, 128, 0.35);
+        border: 1px solid var(--border-soft);
         background-color: transparent;
         color: var(--text-page);
         font-family: 'Inter', sans-serif;
         font-size: 1rem;
     }
 
-        .campo input:focus {
+        .campo > input:focus {
             outline: 2px solid var(--lime-green);
             outline-offset: 1px;
         }
@@ -813,7 +771,48 @@ body {
     font-weight: 600;
 }
 
-/* --- Pagamento Pix --- */
+.formas-pagamento {
+    border: none;
+    padding: 0;
+    margin: 0;
+}
+
+    .formas-pagamento legend {
+        font-weight: 600;
+        color: var(--text-page);
+        margin-bottom: 8px;
+    }
+
+.formas-opcoes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.forma-opcao {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid rgba(128, 128, 128, 0.45);
+    border-radius: 12px;
+    color: var(--text-page);
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+    .forma-opcao input {
+        accent-color: var(--dark-black);
+        cursor: pointer;
+    }
+
+    .forma-opcao:has(input:checked) {
+        border-color: var(--dark-black);
+        background-color: var(--lime-green);
+        color: var(--text-on-green);
+        font-weight: 700;
+    }
+
 .pix-box {
     max-width: 520px;
     margin: 0 auto;
@@ -858,14 +857,46 @@ body {
     margin-top: 8px;
 }
 
-.btn-cancelar {
-    padding: 10px 28px;
-    border-radius: 999px;
-    border: 1px solid rgba(128, 128, 128, 0.5);
-    background-color: transparent;
-    color: var(--text-page);
-    font-family: 'Inter', sans-serif;
-    font-weight: 700;
-    font-size: 0.95rem;
-    cursor: pointer;
+@media (max-width: 900px) {
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .hero {
+        flex-direction: column;
+        text-align: center;
+        padding-bottom: 64px;
+    }
+
+    .hero-brand {
+        padding-right: 0;
+        margin-top: 20px;
+    }
+
+    .speech-bubble--lg {
+        font-size: 2.6rem;
+        padding: 12px 26px;
+    }
+
+    .brand-shadow {
+        width: 240px;
+    }
+
+    .cards-grid {
+        grid-template-columns: 1fr;
+        max-width: 380px;
+        margin: 0 auto;
+    }
+
+    .contact-pill {
+        border-radius: 20px;
+        padding: 16px 24px;
+        gap: 16px;
+    }
+
+    .formas-opcoes {
+        grid-template-columns: 1fr;
+    }
 }

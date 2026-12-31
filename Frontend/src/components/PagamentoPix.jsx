@@ -7,11 +7,22 @@ import {
 
 const STATUS_FINAIS = ['Paga', 'Cancelada', 'Falhou'];
 
+const TITULOS = {
+    Pix: 'Pagamento via Pix',
+    Boleto: 'Pagamento via boleto',
+    CartaoCredito: 'Pagamento com cartão de crédito',
+    CartaoDebito: 'Pagamento com cartão de débito',
+};
+
 function formatarValor(centavos) {
     return (centavos / 100).toLocaleString('pt-BR', {
         style: 'currency',
         currency: 'BRL',
     });
+}
+
+function formatarData(iso) {
+    return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 }
 
 export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
@@ -21,6 +32,9 @@ export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
     const [copiado, setCopiado] = useState(false);
 
     const finalizada = STATUS_FINAIS.includes(contratacao.status);
+    const forma = contratacao.formaPagamento ?? 'Pix';
+    const codigoCopiavel = forma === 'Boleto' ? contratacao.linhaDigitavel : contratacao.qrCode;
+    const ehCartao = forma === 'CartaoCredito' || forma === 'CartaoDebito';
 
     useEffect(() => {
         if (finalizada) return undefined;
@@ -53,13 +67,13 @@ export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
     }
 
     async function copiarCodigo() {
-        await navigator.clipboard.writeText(contratacao.qrCode);
+        await navigator.clipboard.writeText(codigoCopiavel);
         setCopiado(true);
     }
 
     return (
         <section className="container checkout" id="pagamento">
-            <h2 className="section-title serif-title">Pagamento via Pix</h2>
+            <h2 className="section-title serif-title">{TITULOS[forma]}</h2>
             <p className="section-subtitle">
                 Pacote {contratacao.pacoteNome} — {formatarValor(contratacao.valorCentavos)}/mês
             </p>
@@ -70,13 +84,32 @@ export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
                         <p className="pix-status">⏳ Aguardando pagamento…</p>
                         {contratacao.pagamentoSimulado && (
                             <p className="pix-aviso">
-                                Ambiente de teste: código simulado, nenhum valor real é cobrado.
+                                Ambiente de teste: pagamento simulado, nenhum valor real é cobrado.
                             </p>
                         )}
-                        <code className="pix-codigo">{contratacao.qrCode}</code>
-                        <button className="btn-primary" type="button" onClick={copiarCodigo}>
-                            {copiado ? 'Código copiado ✓' : 'Copiar código Pix'}
-                        </button>
+
+                        {ehCartao ? (
+                            <p className="pix-status">
+                                Cartão final {contratacao.ultimosDigitosCartao} — aguardando confirmação.
+                            </p>
+                        ) : (
+                            <>
+                                <code className="pix-codigo">{codigoCopiavel}</code>
+                                {forma === 'Boleto' && contratacao.vencimentoUtc && (
+                                    <p className="pix-aviso">
+                                        Vencimento: {formatarData(contratacao.vencimentoUtc)}
+                                    </p>
+                                )}
+                                <button className="btn-primary" type="button" onClick={copiarCodigo}>
+                                    {copiado
+                                        ? 'Copiado ✓'
+                                        : forma === 'Boleto'
+                                            ? 'Copiar linha digitável'
+                                            : 'Copiar código Pix'}
+                                </button>
+                            </>
+                        )}
+
                         {contratacao.payUrl && (
                             <a className="pix-link" href={contratacao.payUrl} target="_blank" rel="noreferrer">
                                 Abrir página de pagamento
