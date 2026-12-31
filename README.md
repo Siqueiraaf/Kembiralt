@@ -207,7 +207,7 @@ Testes manuais executados durante o desenvolvimento:
 
 ## Uso de IA
 
-Usei IA (Muse, da Meta) como apoio durante o desenvolvimento: para
+Usei IA (Muse, da Meta e Gemini, do Google) como apoio durante o desenvolvimento: para
 discutir o fluxo da aplicação, revisar decisões de arquitetura, tirar
 dúvidas de sintaxe e resolver erros que apareceram nos testes. A maior
 parte do código eu escrevi e testei no Visual Studio, passo a passo, em
