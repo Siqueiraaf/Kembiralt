@@ -9,6 +9,14 @@ para receber uma recomendação e contrata informando os dados da empresa.
 Projeto de portfólio de Rafael Siqueira, desenvolvedor full stack com
 foco em .NET e React.
 
+## Telas
+
+![Cards dos pacotes](docs/screenshots/pacotes.png)
+
+![Checkout em duas etapas](docs/screenshots/checkout.png)
+
+![Pix com QR code](docs/screenshots/pix-qrcode.png)
+
 ## Tecnologias
 
 - **Frontend:** React + Vite (JavaScript), CSS próprio, tema claro/escuro
@@ -199,7 +207,7 @@ Testes manuais executados durante o desenvolvimento:
 
 ## Uso de IA
 
-Usei IA (Muse, da Meta) e (Gemini do Google) como apoio durante o desenvolvimento: para
+Usei IA (Muse, da Meta) como apoio durante o desenvolvimento: para
 discutir o fluxo da aplicação, revisar decisões de arquitetura, tirar
 dúvidas de sintaxe e resolver erros que apareceram nos testes. A maior
 parte do código eu escrevi e testei no Visual Studio, passo a passo, em
@@ -236,6 +244,6 @@ estados do pagamento e as limitações do gateway (débito e webhook).
 
 ## Autor
 
-**Rafael Siqueira** — desenvolvedor .NET/C# e React.
+**Rafael Siqueira** — desenvolvedor full stack (.NET/C# e React).
 [GitHub](https://github.com/Siqueiraaf) ·
 [LinkedIn](https://www.linkedin.com/in/rafael-siqueira-developer)
