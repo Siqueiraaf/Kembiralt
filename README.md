@@ -6,8 +6,8 @@ de crédito (em até 3x sem juros), cartão de débito ou boleto. O usuário
 conhece os serviços, compara os pacotes, pode usar um chatbot consultivo
 para receber uma recomendação e contrata informando os dados da empresa.
 
-Projeto desenvolvido para o desafio técnico de Desenvolvedor Full Stack
-Júnior da Juntos Se Faz.
+Projeto de portfólio de Rafael Siqueira, desenvolvedor full stack com
+foco em .NET e React.
 
 ## Tecnologias
 
@@ -131,7 +131,7 @@ implementações:
   retorna erro claro, em vez de fingir suporte.
 
 **Limitação atual:** não tive acesso a credenciais sandbox da Pagsmile
-durante o desafio, então o adapter não foi exercitado contra a sandbox e
+neste projeto, então o adapter não foi exercitado contra a sandbox e
 a confirmação de status via consulta/webhook ainda não foi implementada.
 Por isso o padrão é a simulação identificada. Com
 `PAYMENT_GATEWAY=pagsmile` e as credenciais no ambiente, a criação do Pix
@@ -190,6 +190,8 @@ Testes manuais executados durante o desenvolvimento:
 - `PAYMENT_GATEWAY=pagsmile` sem credenciais recusando a subida da API
 - Aplicação completa rodando via `docker compose up --build`, com
   contratação e simulação de aprovação feitas nos containers
+- QR code do Pix desenhado na tela e lido pela câmera do celular
+  (conteúdo simulado, não é um Pix pagável)
 
 ## Uso de IA
 
@@ -211,11 +213,22 @@ depois revisadas, integradas e testadas por mim:
 - a melhoria de UX dos cards e do checkout em duas etapas
   (`Pacotes.jsx`, `App.jsx`, `Checkout.jsx`) e a organização do
   `index.css`;
+- as descrições das rotas no Swagger e um ajuste no `Checkout.jsx`
+  (chave de idempotência como estado);
+- a exibição do QR code do Pix na tela de pagamento
+  (`PagamentoPix.jsx`, com a biblioteca `qrcode.react`), desenhando o
+  código retornado pelo backend;
 - a revisão deste README;
 - o favicon, a partir da identidade visual do projeto.
 
 Nenhuma credencial ou dado real foi usado no projeto. O pagamento roda
 em simulação identificada porque não tive acesso a credenciais sandbox
-do gateway durante o desafio. Consigo explicar as decisões tomadas:
+do gateway neste projeto. Consigo explicar as decisões tomadas:
 camadas, preço no backend, idempotência, estados do pagamento e a
 limitação do gateway.
+
+## Autor
+
+**Rafael Siqueira** — desenvolvedor full stack (.NET/C# e React).
+[GitHub](https://github.com/Siqueiraaf) ·
+[LinkedIn](https://www.linkedin.com/in/rafael-siqueira-developer)
