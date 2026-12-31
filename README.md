@@ -229,6 +229,6 @@ limitação do gateway.
 
 ## Autor
 
-**Rafael Siqueira** — desenvolvedor full stack (.NET/C# e React).
+**Rafael Siqueira** — desenvolvedor .NET/C#
 [GitHub](https://github.com/Siqueiraaf) ·
 [LinkedIn](https://www.linkedin.com/in/rafael-siqueira-developer)
