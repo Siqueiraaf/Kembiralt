@@ -1,9 +1,10 @@
 # Kembiralt — Plataforma de serviços de experiência do cliente
 
 Aplicação full stack para contratação de pacotes de serviços de experiência
-do cliente (CX), com checkout e pagamento via Pix. O usuário conhece os
-serviços, compara os pacotes, pode usar um chatbot consultivo para receber
-uma recomendação e contrata informando os dados da empresa.
+do cliente (CX), com checkout em duas etapas e pagamento via Pix, cartão
+de crédito (em até 3x sem juros), cartão de débito ou boleto. O usuário
+conhece os serviços, compara os pacotes, pode usar um chatbot consultivo
+para receber uma recomendação e contrata informando os dados da empresa.
 
 Projeto desenvolvido para o desafio técnico de Desenvolvedor Full Stack
 Júnior da Juntos Se Faz.
@@ -15,8 +16,11 @@ Júnior da Juntos Se Faz.
   (Api / Application / Domain / Infrastructure)
 - **Banco de dados:** SQLite com Entity Framework Core
 - **Documentação da API:** Swagger/OpenAPI
-- **Pagamento:** adapter Pagsmile (sandbox) atrás de uma interface de
-  gateway, com simulação identificada como padrão (ver seção Pagamento)
+- **Pagamento:** Pix, crédito em até 3x sem juros, débito e boleto atrás
+  de uma interface de gateway, com adapter Pagsmile (sandbox) e
+  simulação identificada como padrão (ver seção Pagamento)
+- **Logs:** Serilog em JSON, com log de requisições e eventos de negócio
+  sem dados sensíveis
 - **Containers:** Docker e Docker Compose (API + frontend com nginx)
 
 ## Como rodar
@@ -67,16 +71,23 @@ A aplicação abre em `http://localhost:5173`.
 
 ## Fluxo de contratação
 
-1. A página lista os pacotes vindos de `GET /api/pacotes`.
-2. O usuário escolhe um pacote (ou chega pela recomendação do chatbot)
-   e preenche o checkout: empresa, responsável, e-mail, CNPJ e telefone.
-3. O frontend envia apenas o `pacoteId` e os dados da empresa, com um
-   header `Idempotency-Key`. **Nenhum preço é enviado pelo cliente.**
-4. O backend valida os dados (incluindo CNPJ numérico e alfanumérico),
-   busca o preço no banco, grava a contratação e o pagamento e chama o
-   gateway.
-5. A tela do Pix mostra o código de pagamento e consulta o status a cada
-   5 segundos até um estado final: paga, cancelada ou falhou.
+1. A página lista os pacotes vindos de `GET /api/pacotes`. Clicar num
+   card apenas o destaca para comparação; só o botão **Contratar** abre
+   o formulário (o chatbot também abre, com o pacote recomendado).
+2. Checkout em duas etapas: **1. Dados da empresa** (empresa,
+   responsável, e-mail, CNPJ e telefone, com máscaras e validação antes
+   de prosseguir) e **2. Pagamento** (forma de pagamento, dados do
+   cartão quando for crédito/débito e parcelas no crédito).
+3. O frontend envia apenas o `pacoteId`, os dados da empresa, a forma de
+   pagamento e as parcelas, com um header `Idempotency-Key`.
+   **Nenhum preço é enviado pelo cliente.**
+4. O backend valida os dados (incluindo CNPJ numérico e alfanumérico e
+   cartão pelo algoritmo de Luhn), busca o preço no banco, calcula o
+   valor da parcela, grava a contratação e o pagamento e chama o gateway.
+5. A tela de status mostra as instruções da forma escolhida (código Pix,
+   linha digitável do boleto com vencimento ou cartão final) e consulta
+   o status a cada 5 segundos até um estado final: paga, cancelada ou
+   falhou.
 
 Regras importantes:
 
@@ -86,6 +97,10 @@ Regras importantes:
   `Idempotency-Key` retorna a contratação existente, sem duplicar.
 - **Estados finais protegidos:** uma contratação paga não pode ser
   cancelada nem alterada; a tentativa retorna `409 Conflict`.
+- **Cartão sem dados sensíveis:** número completo e CVV nunca são
+  gravados, retornados ou logados; só os 4 últimos dígitos.
+- **Parcelamento validado no backend:** 1 a 3 parcelas sem juros, só no
+  cartão de crédito; pedir parcelamento em outra forma retorna `400`.
 - **Controllers finos:** sem try/catch nos controllers; regras e erros de
   negócio ficam na camada de aplicação, com um middleware global
   traduzindo exceções para `400`, `404` e `409`.
@@ -95,7 +110,7 @@ Regras importantes:
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/api/pacotes` | Lista os pacotes com preço do banco |
-| POST | `/api/contratacoes` | Cria a contratação e inicia o Pix (header `Idempotency-Key` obrigatório) |
+| POST | `/api/contratacoes` | Cria a contratação e inicia o pagamento na forma escolhida (header `Idempotency-Key` obrigatório) |
 | GET | `/api/contratacoes/{id}` | Consulta contratação e status do pagamento |
 | POST | `/api/contratacoes/{id}/cancelar` | Cancela uma contratação aguardando pagamento |
 | POST | `/api/contratacoes/{id}/simular-pagamento` | Simula aprovação/recusa (somente em modo simulação) |
@@ -105,13 +120,15 @@ Regras importantes:
 O pagamento fica atrás da interface `IGatewayPagamento`, com duas
 implementações:
 
-- **`MockGatewayPagamento` (padrão):** simulação claramente identificada.
-  Gera um código `SIMULADO-PIX-{id}`, a tela avisa que é ambiente de
-  teste e os botões de simular aprovação/recusa permitem exercitar os
-  estados finais.
+- **`MockGatewayPagamento` (padrão):** simulação claramente identificada
+  das quatro formas: código `SIMULADO-PIX-{id}`, linha digitável
+  `SIMULADO-BOLETO-{id}` com vencimento em 3 dias e transação simulada
+  de cartão. A tela avisa que é ambiente de teste e os botões de simular
+  aprovação/recusa permitem exercitar os estados finais.
 - **`PagsmileGatewayPagamento`:** adapter para a sandbox da Pagsmile
   (`POST /trade/pay`, Pix, autenticação Basic), selecionado por variável
-  de ambiente.
+  de ambiente. Ele atende somente Pix; pedir outra forma com ele ativo
+  retorna erro claro, em vez de fingir suporte.
 
 **Limitação atual:** não tive acesso a credenciais sandbox da Pagsmile
 durante o desafio, então o adapter não foi exercitado contra a sandbox e
@@ -160,8 +177,15 @@ Testes manuais executados durante o desenvolvimento:
 - Listagem de pacotes com preços vindos do banco
 - Criação de contratação com valor calculado no servidor
 - Repetição com a mesma `Idempotency-Key` sem duplicar a contratação
-- Simulação de aprovação, recusa e cancelamento na tela do Pix
+- Simulação de aprovação, recusa e cancelamento na tela de status
+- As quatro formas na tela: boleto com linha digitável, vencimento e
+  botão copiar; débito cancelado e aprovado; crédito aprovado; Pix
+  aprovado na regressão
+- Crédito em 3x sem juros com valor da parcela calculado pelo backend
 - Cancelamento de contratação já paga retornando `409`
+- Navegação entre os cards sem abrir o formulário, checkout em duas
+  etapas com voltar preservando os dados e máscaras dos campos
+- Logs estruturados em JSON no console da API, sem dados sensíveis
 - Chatbot recomendando pacote e abrindo o checkout com ele selecionado
 - `PAYMENT_GATEWAY=pagsmile` sem credenciais recusando a subida da API
 - Aplicação completa rodando via `docker compose up --build`, com
@@ -169,12 +193,29 @@ Testes manuais executados durante o desenvolvimento:
 
 ## Uso de IA
 
-Usei o Muse (Meta AI) e o Gemini como apoio durante o desafio: planejamento do
-fluxo, discussão de arquitetura, exemplos de código e revisão dos meus erros.
-Os arquivos de Docker (Dockerfiles e docker-compose.yml) foram gerados
-com auxílio de IA a partir da estrutura do projeto e validados
-executando a aplicação completa nos containers. O código foi escrito,
-integrado e testado por mim no Visual Studio, em branches pequenas com
-pull requests, e consigo explicar as decisões tomadas (camadas, preço
-no backend, idempotência, estados do pagamento e a limitação do
-gateway).
+Usei IA (Muse, da Meta) como apoio durante o desenvolvimento: para
+discutir o fluxo da aplicação, revisar decisões de arquitetura, tirar
+dúvidas de sintaxe e resolver erros que apareceram nos testes. A maior
+parte do código eu escrevi e testei no Visual Studio, passo a passo, em
+branches pequenas com pull requests.
+
+Algumas partes foram geradas prontas com auxílio de IA, a meu pedido, e
+depois revisadas, integradas e testadas por mim:
+
+- os arquivos de Docker (`docker-compose.yml`, os dois `Dockerfile` e os
+  `.dockerignore`);
+- as alterações de logs estruturados no `ContratacaoService.cs`
+  (eventos via `ILogger`, sem dados sensíveis);
+- o backend e o frontend das formas de pagamento (Pix, crédito, débito
+  e boleto) e do parcelamento em até 3x;
+- a melhoria de UX dos cards e do checkout em duas etapas
+  (`Pacotes.jsx`, `App.jsx`, `Checkout.jsx`) e a organização do
+  `index.css`;
+- a revisão deste README;
+- o favicon, a partir da identidade visual do projeto.
+
+Nenhuma credencial ou dado real foi usado no projeto. O pagamento roda
+em simulação identificada porque não tive acesso a credenciais sandbox
+do gateway durante o desafio. Consigo explicar as decisões tomadas:
+camadas, preço no backend, idempotência, estados do pagamento e a
+limitação do gateway.
