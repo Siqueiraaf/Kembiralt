@@ -7,7 +7,11 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ConnectionStrings__Default: "Data Source=/app/data/kembiralt.db"
-      PAYMENT_GATEWAY: mock
+      # Padrão mock. Para testar o Asaas, defina no seu .env local (não commitar):
+      # PAYMENT_GATEWAY=asaas e ASAAS_API_KEY=<chave sandbox>
+      PAYMENT_GATEWAY: ${PAYMENT_GATEWAY:-mock}
+      ASAAS_BASE_URL: ${ASAAS_BASE_URL:-https://api-sandbox.asaas.com/v3}
+      ASAAS_API_KEY: ${ASAAS_API_KEY:-}
     volumes:
       - kembiralt-data:/app/data
 

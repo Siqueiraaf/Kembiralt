@@ -1,4 +1,4 @@
-﻿using Kembiralt.Application.DTOs;
+using Kembiralt.Application.DTOs;
 using Kembiralt.Domain.Entities;
 using Kembiralt.Domain.Enums;
 
@@ -9,7 +9,8 @@ public record GatewayPagamentoResultado(
     string? QrCode,
     string? PayUrl,
     string? LinhaDigitavel = null,
-    DateTime? VencimentoUtc = null);
+    DateTime? VencimentoUtc = null,
+    bool Aprovado = false);
 
 public interface IGatewayPagamento
 {
@@ -20,5 +21,6 @@ public interface IGatewayPagamento
         Contratacao contratacao,
         FormaPagamento forma,
         DadosCartaoRequest? cartao,
+        int parcelas,
         CancellationToken cancellationToken);
 }

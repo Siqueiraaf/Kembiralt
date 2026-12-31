@@ -12,6 +12,8 @@ const FORM_INICIAL = {
     nomeTitular: '',
     validadeCartao: '',
     cvv: '',
+    cepCartao: '',
+    numeroEndereco: '',
     parcelas: '1',
 };
 
@@ -57,6 +59,14 @@ function validar(form) {
             erros.cvv = 'CVV com 3 ou 4 dígitos.';
     }
 
+    if (form.formaPagamento === 'CartaoCredito') {
+        const cep = form.cepCartao.replace(/\D/g, '');
+        if (cep.length !== 8)
+            erros.cepCartao = 'Informe o CEP do titular (8 dígitos).';
+        if (form.numeroEndereco.trim().length < 1)
+            erros.numeroEndereco = 'Informe o número do endereço do titular.';
+    }
+
     return erros;
 }
 
@@ -91,6 +101,10 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
             return v.length > 2 ? `${v.slice(0, 2)}/${v.slice(2)}` : v;
         }
         if (campo === 'cvv') return valor.replace(/\D/g, '').slice(0, 4);
+        if (campo === 'cepCartao') {
+            const v = valor.replace(/\D/g, '').slice(0, 8);
+            return v.length > 5 ? `${v.slice(0, 5)}-${v.slice(5)}` : v;
+        }
         return valor;
     }
 
@@ -141,6 +155,8 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
                 nomeTitular: form.nomeTitular,
                 validade: form.validadeCartao,
                 cvv: form.cvv,
+                cep: form.cepCartao,
+                numeroEndereco: form.numeroEndereco,
             };
         }
 
@@ -169,6 +185,11 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
         { nome: 'nomeTitular', rotulo: 'Nome impresso no cartão', tipo: 'text', auto: 'cc-name', exemplo: 'MARIA SILVA' },
         { nome: 'validadeCartao', rotulo: 'Validade (MM/AA)', tipo: 'text', auto: 'cc-exp', modo: 'numeric', exemplo: '12/30' },
         { nome: 'cvv', rotulo: 'CVV', tipo: 'text', auto: 'cc-csc', modo: 'numeric', exemplo: '123' },
+    ];
+
+    const camposEnderecoCartao = [
+        { nome: 'cepCartao', rotulo: 'CEP do titular', tipo: 'text', auto: 'postal-code', modo: 'numeric', exemplo: '20040-020' },
+        { nome: 'numeroEndereco', rotulo: 'Número do endereço', tipo: 'text', auto: 'off', exemplo: '100' },
     ];
 
     function formatarPreco(centavos) {
@@ -243,55 +264,56 @@ export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
 
                 {etapa === 2 && (
                     <>
-                        <h3 className="checkout-secao">2. Pagamento</h3>
+                <h3 className="checkout-secao">2. Pagamento</h3>
 
-                        <fieldset className="campo formas-pagamento">
-                            <legend>Forma de pagamento</legend>
-                            <div className="formas-opcoes">
-                                {FORMAS.map((forma) => (
-                                    <label className="forma-opcao" key={forma.valor}>
-                                        <input
-                                            type="radio"
-                                            name="formaPagamento"
-                                            value={forma.valor}
-                                            checked={form.formaPagamento === forma.valor}
-                                            onChange={(e) => alterar('formaPagamento', e.target.value)}
-                                        />
-                                        {forma.rotulo}
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
+                <fieldset className="campo formas-pagamento">
+                    <legend>Forma de pagamento</legend>
+                    <div className="formas-opcoes">
+                        {FORMAS.map((forma) => (
+                            <label className="forma-opcao" key={forma.valor}>
+                                <input
+                                    type="radio"
+                                    name="formaPagamento"
+                                    value={forma.valor}
+                                    checked={form.formaPagamento === forma.valor}
+                                    onChange={(e) => alterar('formaPagamento', e.target.value)}
+                                />
+                                {forma.rotulo}
+                            </label>
+                        ))}
+                    </div>
+                </fieldset>
 
-                        {ehCartao(form.formaPagamento) && camposCartao.map(renderizarCampo)}
+                {ehCartao(form.formaPagamento) && camposCartao.map(renderizarCampo)}
+                {form.formaPagamento === 'CartaoCredito' && camposEnderecoCartao.map(renderizarCampo)}
 
-                        {form.formaPagamento === 'CartaoCredito' && (
-                            <div className="campo">
-                                <label htmlFor="parcelas">Parcelas</label>
-                                <select
-                                    id="parcelas"
-                                    value={form.parcelas}
-                                    onChange={(e) => alterar('parcelas', e.target.value)}
-                                >
-                                    {[1, 2, 3].map((n) => (
-                                        <option key={n} value={n}>
-                                            {n}x de {formatarPreco(Math.ceil(pacote.precoMensal / n))} sem juros
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
-                        )}
+                {form.formaPagamento === 'CartaoCredito' && (
+                    <div className="campo">
+                        <label htmlFor="parcelas">Parcelas</label>
+                        <select
+                            id="parcelas"
+                            value={form.parcelas}
+                            onChange={(e) => alterar('parcelas', e.target.value)}
+                        >
+                            {[1, 2, 3].map((n) => (
+                                <option key={n} value={n}>
+                                    {n}x de {formatarPreco(Math.ceil(pacote.precoMensal / n))} sem juros
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
 
-                        {erroEnvio && <p className="campo-erro">{erroEnvio}</p>}
+                {erroEnvio && <p className="campo-erro">{erroEnvio}</p>}
 
-                        <div className="checkout-acoes">
-                            <button type="button" className="btn-cancelar" onClick={() => setEtapa(1)}>
-                                Voltar
-                            </button>
-                            <button className="btn-primary" type="submit" disabled={enviando}>
-                                {enviando ? 'Gerando pagamento…' : rotuloBotao}
-                            </button>
-                        </div>
+                <div className="checkout-acoes">
+                    <button type="button" className="btn-cancelar" onClick={() => setEtapa(1)}>
+                        Voltar
+                    </button>
+                    <button className="btn-primary" type="submit" disabled={enviando}>
+                        {enviando ? 'Gerando pagamento…' : rotuloBotao}
+                    </button>
+                </div>
                     </>
                 )}
             </form>

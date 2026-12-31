@@ -1,4 +1,4 @@
-﻿using Kembiralt.Domain.Enums;
+using Kembiralt.Domain.Enums;
 
 namespace Kembiralt.Application.DTOs;
 
@@ -17,7 +17,9 @@ public record DadosCartaoRequest(
     string Numero,
     string NomeTitular,
     string Validade,
-    string Cvv);
+    string Cvv,
+    string Cep = "",
+    string NumeroEndereco = "");
 
 public record ContratacaoResponse(
     Guid Id,

@@ -1,4 +1,4 @@
-﻿using Kembiralt.Application.DTOs;
+using Kembiralt.Application.DTOs;
 using Kembiralt.Application.Interfaces;
 using Kembiralt.Domain.Entities;
 using Kembiralt.Domain.Enums;
@@ -14,6 +14,7 @@ public class MockGatewayPagamento : IGatewayPagamento
         Contratacao contratacao,
         FormaPagamento forma,
         DadosCartaoRequest? cartao,
+        int parcelas,
         CancellationToken cancellationToken)
     {
         await Task.Delay(100, cancellationToken);
