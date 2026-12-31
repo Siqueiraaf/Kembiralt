@@ -16,21 +16,19 @@ public static class DependencyInjection
         services.AddScoped<IContratacaoRepository, ContratacaoRepository>();
         var gateway = Environment.GetEnvironmentVariable("PAYMENT_GATEWAY");
 
-        if (string.Equals(gateway, "pagsmile", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(gateway, "asaas", StringComparison.OrdinalIgnoreCase))
         {
-            var appId = Environment.GetEnvironmentVariable("PAGSMILE_APP_ID");
-            var securityKey = Environment.GetEnvironmentVariable("PAGSMILE_SECURITY_KEY");
+            var apiKey = Environment.GetEnvironmentVariable("ASAAS_API_KEY");
 
-            if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(securityKey))
+            if (string.IsNullOrWhiteSpace(apiKey))
                 throw new InvalidOperationException(
-                    "PAYMENT_GATEWAY=pagsmile exige PAGSMILE_APP_ID e PAGSMILE_SECURITY_KEY no ambiente.");
+                    "PAYMENT_GATEWAY=asaas exige ASAAS_API_KEY no ambiente.");
 
-            var baseUrl = Environment.GetEnvironmentVariable("PAGSMILE_BASE_URL")
-                ?? "https://gateway-test.pagsmile.com";
-            var notifyUrl = Environment.GetEnvironmentVariable("PAGSMILE_NOTIFY_URL");
+            var baseUrl = Environment.GetEnvironmentVariable("ASAAS_BASE_URL")
+                ?? "https://api-sandbox.asaas.com/v3";
 
             services.AddScoped<IGatewayPagamento>(_ =>
-                new PagsmileGatewayPagamento(baseUrl, appId, securityKey, notifyUrl));
+                new AsaasGatewayPagamento(baseUrl, apiKey));
         }
         else
         {

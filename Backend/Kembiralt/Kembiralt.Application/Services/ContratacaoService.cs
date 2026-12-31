@@ -76,13 +76,21 @@ public class ContratacaoService
         try
         {
             var resultado = await _gateway.CriarPagamentoAsync(
-                contratacao, request.FormaPagamento, request.Cartao, cancellationToken);
+                contratacao, request.FormaPagamento, request.Cartao,
+                request.Parcelas, cancellationToken);
             pagamento.RegistrarInicio(
                 resultado.TransacaoId,
                 resultado.QrCode,
                 resultado.PayUrl,
                 resultado.LinhaDigitavel,
                 resultado.VencimentoUtc);
+
+            // Cartão aprovado na hora pelo gateway (ex.: Asaas CONFIRMED).
+            if (resultado.Aprovado)
+            {
+                pagamento.Aprovar();
+                contratacao.MarcarComoPaga();
+            }
         }
         catch (Exception ex) when (!cancellationToken.IsCancellationRequested)
         {
@@ -204,6 +212,14 @@ public class ContratacaoService
             throw new ValidacaoException("Parcelamento permitido apenas de 1 a 3 vezes.");
         if (request.Parcelas > 1 && request.FormaPagamento != FormaPagamento.CartaoCredito)
             throw new ValidacaoException("Parcelamento disponível apenas no cartão de crédito.");
+
+        // O gateway de cartão de crédito exige CEP e número do endereço do titular.
+        if (request.FormaPagamento == FormaPagamento.CartaoCredito)
+        {
+            var cep = CnpjValidator.SomenteDigitos(request.Cartao?.Cep ?? string.Empty);
+            if (cep.Length != 8 || string.IsNullOrWhiteSpace(request.Cartao?.NumeroEndereco))
+                throw new ValidacaoException("Informe CEP e número do endereço do titular do cartão.");
+        }
     }
 
     private static bool EmailValido(string email)
