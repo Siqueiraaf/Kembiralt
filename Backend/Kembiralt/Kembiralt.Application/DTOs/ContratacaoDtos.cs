@@ -10,7 +10,8 @@ public record CriarContratacaoRequest(
     string Cnpj,
     string Telefone,
     FormaPagamento FormaPagamento = FormaPagamento.Pix,
-    DadosCartaoRequest? Cartao = null);
+    DadosCartaoRequest? Cartao = null,
+    int Parcelas = 1);
 
 public record DadosCartaoRequest(
     string Numero,
@@ -33,6 +34,8 @@ public record ContratacaoResponse(
     string? UltimosDigitosCartao,
     string? LinhaDigitavel,
     DateTime? VencimentoUtc,
+    int Parcelas,
+    int ValorParcelaCentavos,
     DateTime CriadaEmUtc);
 
 public enum ResultadoSimulacao { Aprovado, Recusado }

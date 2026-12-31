@@ -900,3 +900,116 @@ body {
         grid-template-columns: 1fr;
     }
 }
+
+:root {
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    color-scheme: dark;
+}
+
+.campo select {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid var(--border-soft);
+    background-color: var(--bg-page);
+    color: var(--text-page);
+    font-family: 'Inter', sans-serif;
+    font-size: 1rem;
+}
+
+    .campo select option {
+        background-color: var(--bg-page);
+        color: var(--text-page);
+    }
+
+.packages:has(.package-card--selected) .package-card:not(.package-card--selected) {
+    opacity: 1;
+}
+
+.package-card {
+    cursor: pointer;
+}
+
+    .package-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 28px var(--shadow-color);
+    }
+
+    .package-card:focus-visible {
+        outline: 3px solid var(--dark-black);
+        outline-offset: 3px;
+    }
+
+.checkout-resumo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    background-color: var(--lime-green);
+    color: var(--text-on-green);
+}
+
+    .checkout-resumo strong {
+        display: block;
+        font-size: 1.05rem;
+    }
+
+    .checkout-resumo span {
+        font-size: 0.92rem;
+        font-weight: 600;
+    }
+
+.btn-trocar-pacote {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--dark-black);
+    background-color: transparent;
+    color: var(--text-on-green);
+    font-family: 'Inter', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+    .btn-trocar-pacote:hover {
+        background-color: var(--dark-black);
+        color: var(--lime-green);
+    }
+
+.checkout-secao {
+    margin-top: 10px;
+    font-size: 1.05rem;
+    color: var(--text-page);
+}
+
+.checkout-etapa {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+}
+
+.checkout-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+    .checkout-acoes .btn-primary {
+        flex: 1;
+    }
+
+[data-theme="dark"] .package-card--selected {
+    outline-color: #ffffff;
+}
+
+[data-theme="dark"] .package-card:focus-visible {
+    outline-color: #ffffff;
+}

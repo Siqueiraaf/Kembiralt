@@ -8,7 +8,7 @@ function formatarPreco(centavos) {
     });
 }
 
-export default function Pacotes({ onContratar, pacoteSelecionadoId }) {
+export default function Pacotes({ onSelecionar, onContratar, pacoteSelecionadoId }) {
     const [pacotes, setPacotes] = useState([]);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState('');
@@ -48,7 +48,8 @@ export default function Pacotes({ onContratar, pacoteSelecionadoId }) {
         <section className="container packages" id="pacotes">
             <h2 className="section-title serif-title">Nossos pacotes</h2>
             <p className="section-subtitle">
-                Escolha entre nossos pacotes acessíveis e personalizáveis.
+                Clique em um pacote para comparar. Quando decidir, clique em
+                Contratar para preencher seus dados.
             </p>
 
             {carregando && <p className="status-msg">Carregando pacotes…</p>}
@@ -65,8 +66,21 @@ export default function Pacotes({ onContratar, pacoteSelecionadoId }) {
             {!carregando && !erro && (
                 <div className="cards-grid">
                     {pacotes.map((pacote) => (
-                        <article className={`green-card package-card ${pacote.id === pacoteSelecionadoId ? 'package-card--selected' : ''}`}
-                            key={pacote.id}>
+                        <article
+                            className={`green-card package-card ${pacote.id === pacoteSelecionadoId ? 'package-card--selected' : ''}`}
+                            key={pacote.id}
+                            onClick={() => onSelecionar(pacote)}
+                            onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    onSelecionar(pacote);
+                                }
+                            }}
+                            tabIndex={0}
+                            role="button"
+                            aria-pressed={pacote.id === pacoteSelecionadoId}
+                            aria-label={`Selecionar pacote ${pacote.nome}`}
+                        >
                             <h3 className="card-title">{pacote.nome}</h3>
                             <p className="package-tier">{pacote.nivel}</p>
                             <p className="package-for">{pacote.descricao}</p>
@@ -81,11 +95,12 @@ export default function Pacotes({ onContratar, pacoteSelecionadoId }) {
                             </ul>
                             <button
                                 className="btn-contratar"
-                                onClick={() => onContratar(pacote)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onContratar(pacote);
+                                }}
                             >
-                                {pacote.id === pacoteSelecionadoId
-                                    ? 'Selecionado'
-                                    : 'Contratar'}
+                                Contratar
                             </button>
                         </article>
                     ))}

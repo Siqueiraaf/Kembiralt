@@ -1,4 +1,4 @@
-﻿using Kembiralt.Application.DTOs;
+using Kembiralt.Application.DTOs;
 using Kembiralt.Application.Exceptions;
 using Kembiralt.Application.Interfaces;
 using Kembiralt.Application.Validation;
@@ -59,12 +59,18 @@ public class ContratacaoService
             ? null
             : CartaoValidator.UltimosDigitos(request.Cartao);
 
+        // Sem juros: a primeira parcela absorve o resto da divisão em centavos.
+        var valorParcelaCentavos =
+            (contratacao.ValorCentavos + request.Parcelas - 1) / request.Parcelas;
+
         var pagamento = new Pagamento(
             contratacao.Id,
             _gateway.Nome,
             _gateway.Simulado,
             request.FormaPagamento,
-            ultimosDigitos);
+            ultimosDigitos,
+            request.Parcelas,
+            valorParcelaCentavos);
         await _contratacoes.AdicionarAsync(contratacao, pagamento, cancellationToken);
 
         try
@@ -90,9 +96,9 @@ public class ContratacaoService
         await _contratacoes.SalvarAsync(cancellationToken);
 
         _logger.LogInformation(
-            "Contratacao criada {ContratacaoId} pacote {PacoteId} valor {ValorCentavos} gateway {Gateway} simulado {Simulado} forma {FormaPagamento} status {Status}",
+            "Contratacao criada {ContratacaoId} pacote {PacoteId} valor {ValorCentavos} gateway {Gateway} simulado {Simulado} forma {FormaPagamento} parcelas {Parcelas} status {Status}",
             contratacao.Id, contratacao.PacoteId, contratacao.ValorCentavos,
-            _gateway.Nome, _gateway.Simulado, request.FormaPagamento, contratacao.Status);
+            _gateway.Nome, _gateway.Simulado, request.FormaPagamento, request.Parcelas, contratacao.Status);
 
         return (Mapear(contratacao, pacote.Nome, pagamento), true);
     }
@@ -193,6 +199,11 @@ public class ContratacaoService
         if (request.FormaPagamento is FormaPagamento.CartaoCredito or FormaPagamento.CartaoDebito
             && !CartaoValidator.EhValido(request.Cartao))
             throw new ValidacaoException("Dados do cartão inválidos.");
+
+        if (request.Parcelas is < 1 or > 3)
+            throw new ValidacaoException("Parcelamento permitido apenas de 1 a 3 vezes.");
+        if (request.Parcelas > 1 && request.FormaPagamento != FormaPagamento.CartaoCredito)
+            throw new ValidacaoException("Parcelamento disponível apenas no cartão de crédito.");
     }
 
     private static bool EmailValido(string email)
@@ -214,5 +225,7 @@ public class ContratacaoService
             pagamento?.UltimosDigitosCartao,
             pagamento?.LinhaDigitavel,
             pagamento?.VencimentoUtc,
+            pagamento?.Parcelas ?? 1,
+            pagamento?.ValorParcelaCentavos ?? contratacao.ValorCentavos,
             contratacao.CriadaEmUtc);
 }

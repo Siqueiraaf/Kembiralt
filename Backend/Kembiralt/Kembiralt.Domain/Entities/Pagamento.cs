@@ -1,4 +1,4 @@
-﻿using Kembiralt.Domain.Enums;
+using Kembiralt.Domain.Enums;
 
 namespace Kembiralt.Domain.Entities;
 
@@ -11,7 +11,9 @@ public class Pagamento
         string gateway,
         bool simulado,
         FormaPagamento forma,
-        string? ultimosDigitosCartao = null)
+        string? ultimosDigitosCartao = null,
+        int parcelas = 1,
+        int valorParcelaCentavos = 0)
     {
         Id = Guid.NewGuid();
         ContratacaoId = contratacaoId;
@@ -19,6 +21,8 @@ public class Pagamento
         Simulado = simulado;
         Forma = forma;
         UltimosDigitosCartao = ultimosDigitosCartao;
+        Parcelas = parcelas;
+        ValorParcelaCentavos = valorParcelaCentavos;
         Status = StatusPagamento.Processando;
         CriadoEmUtc = DateTime.UtcNow;
         AtualizadoEmUtc = CriadoEmUtc;
@@ -34,6 +38,8 @@ public class Pagamento
     public string? PayUrl { get; private set; }
     public FormaPagamento Forma { get; private set; }
     public string? UltimosDigitosCartao { get; private set; }
+    public int Parcelas { get; private set; } = 1;
+    public int ValorParcelaCentavos { get; private set; }
     public string? LinhaDigitavel { get; private set; }
     public DateTime? VencimentoUtc { get; private set; }
     public DateTime CriadoEmUtc { get; private set; }

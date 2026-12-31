@@ -12,6 +12,7 @@ const FORM_INICIAL = {
     nomeTitular: '',
     validadeCartao: '',
     cvv: '',
+    parcelas: '1',
 };
 
 const FORMAS = [
@@ -59,16 +60,55 @@ function validar(form) {
     return erros;
 }
 
-export default function Checkout({ pacote, onCriada }) {
+export default function Checkout({ pacote, onCriada, onTrocarPacote }) {
     const [form, setForm] = useState(FORM_INICIAL);
     const [erros, setErros] = useState({});
     const [enviando, setEnviando] = useState(false);
+    const [etapa, setEtapa] = useState(1);
     const [erroEnvio, setErroEnvio] = useState('');
     const chaveRef = useRef(null);
 
+    function mascarar(campo, valor) {
+        if (campo === 'cnpj') {
+            const v = valor.replace(/[^a-zA-Z0-9]/g, '').toUpperCase().slice(0, 14);
+            return v
+                .replace(/^(\w{2})(\w)/, '$1.$2')
+                .replace(/^(\w{2}\.\w{3})(\w)/, '$1.$2')
+                .replace(/^(\w{2}\.\w{3}\.\w{3})(\w)/, '$1/$2')
+                .replace(/^(\w{2}\.\w{3}\.\w{3}\/\w{4})(\w)/, '$1-$2');
+        }
+        if (campo === 'telefone') {
+            const v = valor.replace(/\D/g, '').slice(0, 11);
+            if (v.length > 6) return `(${v.slice(0, 2)}) ${v.slice(2, -4)}-${v.slice(-4)}`;
+            if (v.length > 2) return `(${v.slice(0, 2)}) ${v.slice(2)}`;
+            return v;
+        }
+        if (campo === 'numeroCartao') {
+            return valor.replace(/\D/g, '').slice(0, 19).replace(/(\d{4})(?=\d)/g, '$1 ');
+        }
+        if (campo === 'validadeCartao') {
+            const v = valor.replace(/\D/g, '').slice(0, 4);
+            return v.length > 2 ? `${v.slice(0, 2)}/${v.slice(2)}` : v;
+        }
+        if (campo === 'cvv') return valor.replace(/\D/g, '').slice(0, 4);
+        return valor;
+    }
+
     function alterar(campo, valor) {
-        setForm((atual) => ({ ...atual, [campo]: valor }));
+        setForm((atual) => ({ ...atual, [campo]: mascarar(campo, valor) }));
+        setErros((atual) => ({ ...atual, [campo]: undefined }));
         chaveRef.current = null;
+    }
+
+    function prosseguir() {
+        const errosValidacao = validar(form);
+        const errosEmpresa = {};
+        for (const campo of ['empresa', 'nomeResponsavel', 'email', 'cnpj', 'telefone']) {
+            if (errosValidacao[campo]) errosEmpresa[campo] = errosValidacao[campo];
+        }
+        setErros(errosEmpresa);
+        if (Object.keys(errosEmpresa).length > 0) return;
+        setEtapa(2);
     }
 
     async function enviar(evento) {
@@ -89,6 +129,10 @@ export default function Checkout({ pacote, onCriada }) {
             telefone: form.telefone,
             formaPagamento: form.formaPagamento,
         };
+
+        dados.parcelas = form.formaPagamento === 'CartaoCredito'
+            ? Number(form.parcelas)
+            : 1;
 
         if (ehCartao(form.formaPagamento)) {
             dados.cartao = {
@@ -112,19 +156,26 @@ export default function Checkout({ pacote, onCriada }) {
     }
 
     const campos = [
-        { nome: 'empresa', rotulo: 'Empresa', tipo: 'text', auto: 'organization' },
-        { nome: 'nomeResponsavel', rotulo: 'Nome do responsável', tipo: 'text', auto: 'name' },
-        { nome: 'email', rotulo: 'E-mail', tipo: 'email', auto: 'email' },
-        { nome: 'cnpj', rotulo: 'CNPJ', tipo: 'text', auto: 'off' },
-        { nome: 'telefone', rotulo: 'Telefone / WhatsApp', tipo: 'tel', auto: 'tel' },
+        { nome: 'empresa', rotulo: 'Empresa', tipo: 'text', auto: 'organization', exemplo: 'Clínica Exemplo LTDA' },
+        { nome: 'nomeResponsavel', rotulo: 'Nome do responsável', tipo: 'text', auto: 'name', exemplo: 'Maria Silva' },
+        { nome: 'email', rotulo: 'E-mail', tipo: 'email', auto: 'email', exemplo: 'maria@clinicaexemplo.com.br' },
+        { nome: 'cnpj', rotulo: 'CNPJ', tipo: 'text', auto: 'off', exemplo: '11.222.333/0001-81' },
+        { nome: 'telefone', rotulo: 'Telefone / WhatsApp', tipo: 'tel', auto: 'tel', exemplo: '(21) 99999-8888' },
     ];
 
     const camposCartao = [
-        { nome: 'numeroCartao', rotulo: 'Número do cartão', tipo: 'text', auto: 'cc-number', modo: 'numeric' },
-        { nome: 'nomeTitular', rotulo: 'Nome impresso no cartão', tipo: 'text', auto: 'cc-name' },
-        { nome: 'validadeCartao', rotulo: 'Validade (MM/AA)', tipo: 'text', auto: 'cc-exp', modo: 'numeric' },
-        { nome: 'cvv', rotulo: 'CVV', tipo: 'text', auto: 'cc-csc', modo: 'numeric' },
+        { nome: 'numeroCartao', rotulo: 'Número do cartão', tipo: 'text', auto: 'cc-number', modo: 'numeric', exemplo: '4242 4242 4242 4242' },
+        { nome: 'nomeTitular', rotulo: 'Nome impresso no cartão', tipo: 'text', auto: 'cc-name', exemplo: 'MARIA SILVA' },
+        { nome: 'validadeCartao', rotulo: 'Validade (MM/AA)', tipo: 'text', auto: 'cc-exp', modo: 'numeric', exemplo: '12/30' },
+        { nome: 'cvv', rotulo: 'CVV', tipo: 'text', auto: 'cc-csc', modo: 'numeric', exemplo: '123' },
     ];
+
+    function formatarPreco(centavos) {
+        return (centavos / 100).toLocaleString('pt-BR', {
+            style: 'currency',
+            currency: 'BRL',
+        });
+    }
 
     const rotuloBotao = {
         Pix: 'Gerar pagamento Pix',
@@ -142,6 +193,7 @@ export default function Checkout({ pacote, onCriada }) {
                     type={campo.tipo}
                     autoComplete={campo.auto}
                     inputMode={campo.modo}
+                    placeholder={campo.exemplo}
                     value={form[campo.nome]}
                     onChange={(e) => alterar(campo.nome, e.target.value)}
                     aria-invalid={Boolean(erros[campo.nome])}
@@ -161,7 +213,36 @@ export default function Checkout({ pacote, onCriada }) {
             </p>
 
             <form className="checkout-form" onSubmit={enviar} noValidate>
-                {campos.map(renderizarCampo)}
+                <div className="checkout-resumo">
+                    <div>
+                        <strong>{pacote.nome}</strong>
+                        <span>
+                            {formatarPreco(pacote.precoMensal)}/mês
+                            {form.formaPagamento === 'CartaoCredito' && Number(form.parcelas) > 1
+                                ? ` em ${form.parcelas}x de ${formatarPreco(Math.ceil(pacote.precoMensal / Number(form.parcelas)))} sem juros`
+                                : ''}
+                        </span>
+                    </div>
+                    <button type="button" className="btn-trocar-pacote" onClick={onTrocarPacote}>
+                        Trocar pacote
+                    </button>
+                </div>
+
+                <p className="checkout-etapa">Etapa {etapa} de 2</p>
+
+                {etapa === 1 && (
+                    <>
+                        <h3 className="checkout-secao">1. Dados da empresa</h3>
+                        {campos.map(renderizarCampo)}
+                        <button type="button" className="btn-primary" onClick={prosseguir}>
+                            Prosseguir para pagamento
+                        </button>
+                    </>
+                )}
+
+                {etapa === 2 && (
+                    <>
+                <h3 className="checkout-secao">2. Pagamento</h3>
 
                 <fieldset className="campo formas-pagamento">
                     <legend>Forma de pagamento</legend>
@@ -183,11 +264,35 @@ export default function Checkout({ pacote, onCriada }) {
 
                 {ehCartao(form.formaPagamento) && camposCartao.map(renderizarCampo)}
 
+                {form.formaPagamento === 'CartaoCredito' && (
+                    <div className="campo">
+                        <label htmlFor="parcelas">Parcelas</label>
+                        <select
+                            id="parcelas"
+                            value={form.parcelas}
+                            onChange={(e) => alterar('parcelas', e.target.value)}
+                        >
+                            {[1, 2, 3].map((n) => (
+                                <option key={n} value={n}>
+                                    {n}x de {formatarPreco(Math.ceil(pacote.precoMensal / n))} sem juros
+                                </option>
+                            ))}
+                        </select>
+                    </div>
+                )}
+
                 {erroEnvio && <p className="campo-erro">{erroEnvio}</p>}
 
-                <button className="btn-primary" type="submit" disabled={enviando}>
-                    {enviando ? 'Gerando pagamento…' : rotuloBotao}
-                </button>
+                <div className="checkout-acoes">
+                    <button type="button" className="btn-cancelar" onClick={() => setEtapa(1)}>
+                        Voltar
+                    </button>
+                    <button className="btn-primary" type="submit" disabled={enviando}>
+                        {enviando ? 'Gerando pagamento…' : rotuloBotao}
+                    </button>
+                </div>
+                    </>
+                )}
             </form>
         </section>
     );

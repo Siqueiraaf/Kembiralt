@@ -90,7 +90,11 @@ export default function PagamentoPix({ contratacaoInicial, onAtualizar }) {
 
                         {ehCartao ? (
                             <p className="pix-status">
-                                Cartão final {contratacao.ultimosDigitosCartao} — aguardando confirmação.
+                                Cartão final {contratacao.ultimosDigitosCartao}
+                                {forma === 'CartaoCredito' && contratacao.parcelas > 1
+                                    ? ` em ${contratacao.parcelas}x de ${formatarValor(contratacao.valorParcelaCentavos)} sem juros`
+                                    : ''}
+                                {' '}— aguardando confirmação.
                             </p>
                         ) : (
                             <>
